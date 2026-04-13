@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'widgets/firebase_options.dart';
-import 'widgets/auth.dart';
+import 'widgets/firebase_core.dart';
+import 'widgets/firebase_auth.dart';
 import 'screens/HomePage.dart';
 import 'screens/authPage.dart';
 
