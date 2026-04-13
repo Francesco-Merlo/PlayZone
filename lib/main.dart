@@ -4,7 +4,6 @@ import 'widgets/firebase_options.dart';
 import 'widgets/auth.dart';
 import 'screens/HomePage.dart';
 import 'screens/authPage.dart';
-import 'app_theme.dart'; 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
