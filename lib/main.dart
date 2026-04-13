@@ -10,7 +10,6 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -19,9 +18,10 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'PlayZone',
       debugShowCheckedModeBanner: false,
-     
-      theme: AppTheme.gamingTheme,
-     
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
       home: StreamBuilder(
         stream: Auth().authStateChanges,
         builder: (context, snapshot) {
