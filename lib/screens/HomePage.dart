@@ -3,7 +3,28 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:playzone/theme/app_theme.dart';
+import 'dart:math'; 
+import 'package:playzone/theme/app_theme.dart'; // Assicurati che il path sia corretto per il tuo progetto
+
+class Evento {
+  final String titolo;
+  final String orario;
+  final String descrizione;
+  final String luogo;
+  final String categoria;
+  final LatLng coordinate;
+  int partecipanti;
+
+  Evento({
+    required this.titolo,
+    required this.orario,
+    required this.descrizione,
+    required this.luogo,
+    required this.categoria,
+    required this.coordinate,
+    this.partecipanti = 1,
+  });
+}
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -13,51 +34,50 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // --- VARIABILI DI NAVIGAZIONE E UTENTE ---
-  // Tiene traccia di quale "scheda" stiamo guardando: 0 = Mappa, 1 = Lista Eventi, 2 = Profilo
-  int _indiceSelezionato = 0;
+  // --- STATO DELLA PAGINA ---
+  int _indiceSelezionato = 0; // Gestisce la BottomNavigationBar
   final user = FirebaseAuth.instance.currentUser;
-
-  // --- VARIABILI DI STATO PER IL GPS ---
+  
   Position? _posizioneAttuale;
   bool _caricamentoPosizione = true;
   String _messaggioErroreGps = '';
 
+  // Lista dinamica che fungerà da "database locale" temporaneo
+  List<Evento> _eventiAttivi = [];
+
+  // Variabili per il form di creazione
+  String _categoriaSelezionata = 'Videogiochi';
+  final List<String> _categorieDisponibili = ['Videogiochi', 'Calcio', 'Tennis', 'Giochi da Tavolo', 'Altro'];
+
   @override
   void initState() {
     super.initState();
-    // Appena la schermata viene creata, lanciamo subito la ricerca del GPS in background
-    _determinaPosizione();
+    _determinaPosizione(); // Bootstrap della geolocalizzazione
   }
 
-  // --- LOGICA PER OTTENERE LA POSIZIONE ---
+  // --- LOGICA GPS & PERMESSI ---
   Future<void> _determinaPosizione() async {
-    // 1. Verifica se l'antenna GPS del dispositivo è accesa
     bool servizioAbilitato = await Geolocator.isLocationServiceEnabled();
     if (!servizioAbilitato) {
       setState(() {
-        _messaggioErroreGps =
-            'Il GPS è disabilitato. Accendilo per vedere la mappa.';
+        _messaggioErroreGps = 'GPS disattivato. Accendilo per proseguire.';
         _caricamentoPosizione = false;
       });
       return;
     }
 
-    // 2. Verifica se l'app ha i permessi per leggere la posizione
     LocationPermission permesso = await Geolocator.checkPermission();
     if (permesso == LocationPermission.denied) {
-      // Se non li ha, mostra il popup al telefono per chiederli
       permesso = await Geolocator.requestPermission();
       if (permesso == LocationPermission.denied) {
         setState(() {
-          _messaggioErroreGps = 'Permesso per la posizione negato.';
+          _messaggioErroreGps = 'Permessi di posizione negati.';
           _caricamentoPosizione = false;
         });
         return;
       }
     }
-
-    // 3. Gestisce il caso in cui l'utente abbia bloccato per sempre i permessi dalle impostazioni
+    
     if (permesso == LocationPermission.deniedForever) {
       setState(() {
         _messaggioErroreGps = 'Permessi negati permanentemente.';
@@ -66,114 +86,433 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    // 4. Se tutto è ok, ottiene le coordinate esatte (Latitudine e Longitudine)
     Position posizione = await Geolocator.getCurrentPosition();
+    
+    // Una volta ottenuta la posizione, generiamo dei dati "dummy" per popolare la mappa
+    _generaEventiDiProva(posizione);
+
     setState(() {
       _posizioneAttuale = posizione;
-      _caricamentoPosizione = false; // Ferma la rotellina di caricamento
+      _caricamentoPosizione = false;
     });
   }
 
-  // Disconnette l'utente da Firebase
+  void _generaEventiDiProva(Position pos) {
+    _eventiAttivi = [
+      Evento(
+        titolo: "Torneo di Fifa 24", orario: "Oggi, 18:00",
+        descrizione: "Sfida all'ultimo gol. Quota 5€.",
+        luogo: "Sala Giochi Centrale", categoria: "Videogiochi",
+        coordinate: LatLng(pos.latitude + 0.005, pos.longitude + 0.005), partecipanti: 12
+      ),
+      Evento(
+        titolo: "Partitella 5vs5", orario: "Domani, 20:30",
+        descrizione: "Mancano 2 persone, livello amatoriale.",
+        luogo: "Campetti San Siro", categoria: "Calcio",
+        coordinate: LatLng(pos.latitude - 0.008, pos.longitude + 0.002), partecipanti: 8
+      ),
+    ];
+  }
+
   Future<void> _esci() async {
     await FirebaseAuth.instance.signOut();
   }
 
-  // funzione dettagli evento
-  void _mostraDettagliEvento(String titolo, String orario, String descrizione) {
-    showModalBottomSheet(
+  IconData _getIconaCategoria(String categoria) {
+    switch (categoria) {
+      case 'Videogiochi': return Icons.sports_esports;
+      case 'Calcio': return Icons.sports_soccer;
+      case 'Tennis': return Icons.sports_tennis;
+      case 'Giochi da Tavolo': return Icons.casino;
+      default: return Icons.location_on;
+    }
+  }
+
+  Color _getColoreCategoria(String categoria) {
+    switch (categoria) {
+      case 'Videogiochi': return Colors.deepPurpleAccent;
+      case 'Calcio': return Colors.greenAccent;
+      case 'Tennis': return Colors.yellowAccent;
+      case 'Giochi da Tavolo': return Colors.orangeAccent;
+      default: return Colors.redAccent;
+    }
+  }
+  
+  //Dettagli evento e logica pulsante "Partecipa"
+  void _mostraDettagliEvento(Evento evento) {
+    showDialog(
       context: context,
-      backgroundColor: AppTheme.secondaryColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titolo,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+        // Usiamo StatefulBuilder per poter aggiornare il numero di partecipanti in tempo reale dentro il popup
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return Dialog(
+              backgroundColor: AppTheme.secondaryColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Intestazione con Icona e Titolo
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: _getColoreCategoria(
+                            evento.categoria,
+                          ).withOpacity(0.2),
+                          child: Icon(
+                            _getIconaCategoria(evento.categoria),
+                            color: _getColoreCategoria(evento.categoria),
+                          ),
+                        ),
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: Text(
+                            evento.titolo,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(color: Colors.white24, height: 30),
+
+                    // Dettagli
+                    _rigaDettaglio(Icons.access_time, evento.orario),
+                    const SizedBox(height: 10),
+                    _rigaDettaglio(Icons.place, evento.luogo),
+                    const SizedBox(height: 10),
+                    // Il numero di partecipanti ora si aggiorna!
+                    _rigaDettaglio(
+                      Icons.people,
+                      "${evento.partecipanti} Partecipanti attualmente",
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Descrizione
+                    Text(
+                      "Descrizione:",
+                      style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      evento.descrizione,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 25),
+
+                    // BOTTONE PARTECIPA INTERATTIVO
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          // 1. Aumentiamo il contatore dei partecipanti
+                          setStateDialog(() {
+                            evento.partecipanti++;
+                          });
+                          // Aggiorniamo anche la mappa/lista in background
+                          setState(() {});
+
+                          // 2. Chiudiamo il popup
+                          Navigator.pop(context);
+
+                          // 3. Mostriamo la conferma al giocatore
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              backgroundColor: Colors.green,
+                              content: Row(
+                                children: [
+                                  Icon(Icons.check_circle, color: Colors.white),
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      "Iscritto! PlayZone sta avvisando l'organizzatore.",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+
+                          // 4. SIMULAZIONE: Cosa vedrà l'organizzatore dopo 2 secondi
+                          Future.delayed(const Duration(seconds: 2), () {
+                            // Controllo di sicurezza se l'app è ancora aperta
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: AppTheme
+                                      .primaryColor, // Colore viola PlayZone
+                                  duration: const Duration(
+                                    seconds: 5,
+                                  ), // Dura un po' di più per farsi leggere
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Row(
+                                        children: [
+                                          Icon(
+                                            Icons.sports_esports,
+                                            color: Colors.white,
+                                            size: 16,
+                                          ),
+                                          SizedBox(width: 5),
+                                          Text(
+                                            "MESSAGGIO DA PLAYZONE",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        "Il giocatore ${user?.email ?? 'Anonimo'} si è appena iscritto a '${evento.titolo}'. Usa la chat per accordarvi sui dettagli!",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                          });
+                        },
+                        child: const Text(
+                          'Partecipa all\'Evento',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.access_time,
-                    color: AppTheme.primaryColor,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    orario,
-                    style: const TextStyle(color: Colors.white70, fontSize: 16),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
-              Text(descrizione, style: const TextStyle(color: Colors.white60)),
-              const SizedBox(height: 25),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context), // Chiude la tendina
-                child: const Text('Partecipa'),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  // Funzione aggiunta evento
+  Widget _rigaDettaglio(IconData icona, String testo) {
+    return Row(
+      children: [
+        Icon(icona, color: AppTheme.primaryColor, size: 20),
+        const SizedBox(width: 10),
+        Text(testo, style: const TextStyle(color: Colors.white, fontSize: 15)),
+      ],
+    );
+  }
+
+  //Aggiornato quando l'utente clicca su data esce il calendario a schermo e poi il suggerimento del luogo con autocompletamento e cambio categoria automatico in base al luogo scelto.
   void _mostraDialogAggiungiEvento() {
+    final TextEditingController titoloCtrl = TextEditingController();
+    final TextEditingController orarioCtrl = TextEditingController();
+    final TextEditingController luogoCtrl = TextEditingController();
+    final TextEditingController descCtrl = TextEditingController();
+
+    // Lista di luoghi suggeriti con la loro categoria associata
+    final Map<String, String> suggerimentiLuoghi = {
+      "Stadio Comunale": "Calcio",
+      "Campetto di Periferia": "Calcio",
+      "Palazzetto dello Sport": "Videogiochi",
+      "Sala LAN Gaming Zone": "Videogiochi",
+      "Circolo del Tennis": "Tennis",
+      "Ludoteca Jolly": "Giochi da Tavolo",
+    };
+
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppTheme.secondaryColor,
-          title: const Text(
-            'Nuovo Evento',
-            style: TextStyle(color: Colors.white),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const TextField(
-                decoration: InputDecoration(labelText: 'Nome Evento'),
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              backgroundColor: AppTheme.secondaryColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(
+                  color: AppTheme.primaryColor,
+                  width: 1,
+                ), // Modificato qui!
               ),
-              const SizedBox(height: 15),
-              const TextField(
-                decoration: InputDecoration(labelText: 'Orario (es. 21:00)'),
+              title: const Text(
+                'Nuovo Annuncio',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 22,
+                ),
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Annulla',
-                style: TextStyle(color: Colors.grey),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // --- CAMPO TITOLO ---
+                    TextField(
+                      controller: titoloCtrl,
+                      style: const TextStyle(
+                        color: Colors.white,
+                      ), // SCRITTA BIANCA
+                      decoration: const InputDecoration(
+                        labelText: 'Titolo',
+                        labelStyle: TextStyle(color: Colors.white70),
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+
+                    // --- CAMPO LUOGO CON SUGGERIMENTI ---
+                    Autocomplete<String>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (textEditingValue.text == '')
+                          return const Iterable<String>.empty();
+                        return suggerimentiLuoghi.keys.where(
+                          (String option) => option.toLowerCase().contains(
+                            textEditingValue.text.toLowerCase(),
+                          ),
+                        );
+                      },
+                      onSelected: (String selection) {
+                        luogoCtrl.text = selection;
+                        // AUTO-CAMBIO CATEGORIA IN BASE AL LUOGO!
+                        setStateDialog(
+                          () => _categoriaSelezionata =
+                              suggerimentiLuoghi[selection]!,
+                        );
+                      },
+                      fieldViewBuilder:
+                          (context, controller, focusNode, onFieldSubmitted) {
+                            return TextField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              style: const TextStyle(
+                                color: Colors.white,
+                              ), // SCRITTA BIANCA
+                              decoration: const InputDecoration(
+                                labelText: 'Luogo (es. Stadio...)',
+                                labelStyle: TextStyle(color: Colors.white70),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            );
+                          },
+                    ),
+                    const SizedBox(height: 15),
+
+                    // --- CAMPO DATA CON CALENDARIO ---
+                    TextField(
+                      controller: orarioCtrl,
+                      readOnly: true, // Impedisce di scrivere a mano
+                      style: const TextStyle(
+                        color: Colors.white,
+                      ), // SCRITTA BIANCA
+                      onTap: () async {
+                        DateTime? dataScelta = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime(2030),
+                        );
+                        if (dataScelta != null) {
+                          setStateDialog(
+                            () => orarioCtrl.text =
+                                "${dataScelta.day}/${dataScelta.month}/${dataScelta.year}",
+                          );
+                        }
+                      },
+                      decoration: const InputDecoration(
+                        labelText: 'Data Evento',
+                        labelStyle: TextStyle(color: Colors.white70),
+                        prefixIcon: Icon(
+                          Icons.calendar_today,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+
+                    // --- SELETTORE CATEGORIA ---
+                    DropdownButtonFormField<String>(
+                      dropdownColor: Colors.black,
+                      value: _categoriaSelezionata,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(
+                        labelText: 'Categoria',
+                        labelStyle: TextStyle(color: Colors.white70),
+                      ),
+                      items: _categorieDisponibili
+                          .map(
+                            (cat) =>
+                                DropdownMenuItem(value: cat, child: Text(cat)),
+                          )
+                          .toList(),
+                      onChanged: (val) =>
+                          setStateDialog(() => _categoriaSelezionata = val!),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Evento creato! (Da collegare al DB)'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'Annulla',
+                    style: TextStyle(color: Colors.white54),
                   ),
-                );
-              },
-              child: const Text('Crea'),
-            ),
-          ],
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    if (titoloCtrl.text.isEmpty) return;
+
+                    // Creazione marker sulla città (simulazione posizione vicina)
+                    final nuovo = Evento(
+                      titolo: titoloCtrl.text,
+                      orario: orarioCtrl.text,
+                      descrizione: descCtrl.text,
+                      luogo: luogoCtrl.text,
+                      categoria: _categoriaSelezionata,
+                      coordinate: LatLng(
+                        _posizioneAttuale!.latitude + 0.003,
+                        _posizioneAttuale!.longitude + 0.003,
+                      ),
+                    );
+
+                    setState(() => _eventiAttivi.add(nuovo));
+                    Navigator.pop(context);
+
+                    // MESSAGGIO DI SUCCESSO
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: AppTheme.primaryColor,
+                        content: Text(
+                          "Annuncio pubblicato a ${nuovo.luogo}! Notifica inviata ai giocatori vicini (30km).",
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Pubblica Ora'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -183,327 +522,125 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.secondaryColor,
-
-      // --- BARRA SUPERIORE (AppBar) ---
       appBar: AppBar(
         backgroundColor: AppTheme.secondaryColor,
         elevation: 0,
-        title: const Text(
-          'PlayZone',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 2,
-            color: Colors.white,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white70),
-            onPressed: _esci,
-          ),
-        ],
+        title: const Text('PlayZone', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        actions: [ IconButton(icon: const Icon(Icons.logout), onPressed: _esci) ],
       ),
-
-      // --- CORPO DINAMICO ---
-      // Il contenuto della pagina cambia richiamando questa funzione,
-      // che decide cosa mostrare in base all'indice selezionato nella barra in basso
       body: _costruisciCorpoCentrale(),
-
-      // Aggiunta bottone "+"
-      floatingActionButton: (_indiceSelezionato == 0 || _indiceSelezionato == 1)
-          ? FloatingActionButton(
+      floatingActionButton: (_indiceSelezionato < 2)
+          ? FloatingActionButton.extended(
               onPressed: _mostraDialogAggiungiEvento,
               backgroundColor: AppTheme.primaryColor,
-              child: const Icon(Icons.add, color: Colors.white),
+              icon: const Icon(Icons.add, color: Colors.white),
+              label: const Text("Crea", style: TextStyle(color: Colors.white)),
             )
-          : null, // Impostandolo a null, scompare nel Profilo
-      // --- BARRA DI NAVIGAZIONE IN BASSO (Navbar) ---
+          : null,
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: Colors.black,
         selectedItemColor: AppTheme.primaryColor,
         unselectedItemColor: Colors.grey,
-        currentIndex: _indiceSelezionato, // Evidenzia l'icona attiva
-        onTap: (index) {
-          // Quando clicchi su un'icona, cambia l'indice e ridisegna la schermata (setState)
-          setState(() {
-            _indiceSelezionato = index;
-          });
-        },
+        currentIndex: _indiceSelezionato,
+        onTap: (index) => setState(() => _indiceSelezionato = index),
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.map),
-            label: 'Mappa',
-          ), // Indice 0
-          BottomNavigationBarItem(
-            icon: Icon(Icons.list),
-            label: 'Eventi',
-          ), // Indice 1
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profilo',
-          ), // Indice 2
+          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Mappa'),
+          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Eventi'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profilo'),
         ],
       ),
     );
   }
-  // Decide quale pezzo di interfaccia mostrare al centro dello schermo
+
   Widget _costruisciCorpoCentrale() {
-    // Se sta ancora cercando il GPS, mostra il caricamento ovunque
-    if (_caricamentoPosizione) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppTheme.primaryColor),
-      );
+    if (_caricamentoPosizione && _indiceSelezionato < 2) {
+      return const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor));
     }
-
-    // Se c'è stato un errore col GPS, blocca tutto e mostra il messaggio di errore
-    if (_messaggioErroreGps.isNotEmpty) {
-      return Center(
-        child: Text(
-          _messaggioErroreGps,
-          style: const TextStyle(color: Colors.redAccent),
-        ),
-      );
-    }
-
-    // Se tutto va bene, usa l'indice per scegliere la pagina
-    if (_indiceSelezionato == 0) {
-      return _costruisciMappa(); // Pagina Mappa
-    } else if (_indiceSelezionato == 1) {
-      return _costruisciListaEventi(); // Pagina Lista
-    } else {
-      // --- NOVITÀ: Pagina Profilo ora mostra il vero widget del Profilo!
-      return _costruisciProfilo();
+    switch (_indiceSelezionato) {
+      case 0: return _costruisciMappa();
+      case 1: return _costruisciListaEventi();
+      default: return _costruisciProfilo();
     }
   }
 
-  // --- COSTRUZIONE DELLA MAPPA ---
+  // --- PAGINA 0: MAPPA ---
   Widget _costruisciMappa() {
-    // Creiamo un oggetto LatLng usando le coordinate lette dal GPS
-    LatLng coordinateUtente = LatLng(
-      _posizioneAttuale!.latitude,
-      _posizioneAttuale!.longitude,
-    );
-
-    // Generiamo delle coordinate fittizie spostandoci leggermente dalla nostra posizione (+ o - gradi)
-    LatLng evento1 = LatLng(
-      _posizioneAttuale!.latitude + 0.005,
-      _posizioneAttuale!.longitude + 0.005,
-    );
-    LatLng evento2 = LatLng(
-      _posizioneAttuale!.latitude - 0.008,
-      _posizioneAttuale!.longitude + 0.002,
-    );
-    LatLng evento3 = LatLng(
-      _posizioneAttuale!.latitude + 0.002,
-      _posizioneAttuale!.longitude - 0.007,
-    );
-
     return FlutterMap(
-      options: MapOptions(
-        initialCenter: coordinateUtente, // Centro iniziale della mappa
-        initialZoom:
-            14.0, // Livello di zoom (14 è un buon compromesso per vedere un quartiere/città)
-      ),
+      options: MapOptions(initialCenter: LatLng(_posizioneAttuale!.latitude, _posizioneAttuale!.longitude), initialZoom: 14.0),
       children: [
-        // 1. TileLayer: È la "carta da parati" della mappa.
-        // Scarica le immagini delle strade dai server gratuiti di OpenStreetMap.
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName:
-              'com.playzone.app', // Buona pratica per identificare la nostra app sui loro server
-        ),
-
-        // 2. MarkerLayer: Il livello trasparente su cui andiamo a "spillare" i nostri segnaposto (Pin)
+        TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
         MarkerLayer(
           markers: [
-            // IL TUO PIN (Rosso e un po' più grande per farsi notare)
-            Marker(
-              point: coordinateUtente, // Dove deve essere posizionato
-              width: 50,
-              height: 50,
-              child: const Icon(Icons.location_on, color: Colors.red, size: 45),
-            ),
-            Marker(
-              point: evento1,
-              width: 50,
-              height: 50, // Allarghiamo l'area cliccabile
-              child: GestureDetector(
-                onTap: () => _mostraDettagliEvento(
-                  "Torneo di Briscola",
-                  "Oggi, 18:00",
-                  "Vieni a sfidare i campioni locali! Quota: 5€",
-                ),
-                child: const Icon(
-                  Icons.sports_esports,
-                  color: AppTheme.primaryColor,
-                  size: 40,
-                ),
-              ),
-            ),
-            Marker(
-              point: evento2,
-              width: 50,
-              height: 50,
-              child: GestureDetector(
-                onTap: () => _mostraDettagliEvento(
-                  "Serata Giochi da Tavolo",
-                  "Domani, 21:00",
-                  "Porta il tuo gioco preferito e unisciti a noi!",
-                ),
-                child: const Icon(
-                  Icons.sports_esports,
-                  color: AppTheme.primaryColor,
-                  size: 40,
-                ),
-              ),
-            ),
-            Marker(
-              point: evento3,
-              width: 50,
-              height: 50,
-              child: GestureDetector(
-                onTap: () => _mostraDettagliEvento(
-                  "Fifa 24 Lan Party",
-                  "Sabato, 15:30",
-                  "Torneo competitivo di Fifa 24 con premi in palio.",
-                ),
-                child: const Icon(
-                  Icons.sports_esports,
-                  color: AppTheme.primaryColor,
-                  size: 40,
-                ),
-              ),
-            ),
+            // Marker Utente
+            Marker(point: LatLng(_posizioneAttuale!.latitude, _posizioneAttuale!.longitude), 
+                   child: const Icon(Icons.my_location, color: Colors.blueAccent, size: 30)),
+            // Marker Eventi Dinamici
+            ..._eventiAttivi.map((e) => Marker(
+                  point: e.coordinate,
+                  width: 50, height: 50,
+                  child: GestureDetector(
+                    onTap: () => _mostraDettagliEvento(e),
+                    child: Icon(_getIconaCategoria(e.categoria), color: _getColoreCategoria(e.categoria), size: 40),
+                  ),
+                )),
           ],
         ),
       ],
     );
   }
 
-  // --- COSTRUZIONE DELLA LISTA EVENTI ---
+  // --- PAGINA 1: LISTA ---
   Widget _costruisciListaEventi() {
-    return ListView(
+    return ListView.builder(
       padding: const EdgeInsets.all(16),
-      children: [
-        const Text(
-          'Prossimi Eventi',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
+      itemCount: _eventiAttivi.length,
+      itemBuilder: (context, index) {
+        final e = _eventiAttivi[index];
+        return Card(
+          color: Colors.white.withOpacity(0.05),
+          margin: const EdgeInsets.only(bottom: 15),
+          child: ListTile(
+            leading: Icon(_getIconaCategoria(e.categoria), color: _getColoreCategoria(e.categoria)),
+            title: Text(e.titolo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            subtitle: Text("${e.luogo} • ${e.orario}", style: const TextStyle(color: Colors.white54)),
+            onTap: () => _mostraDettagliEvento(e),
           ),
-        ),
-        const SizedBox(
-          height: 20,
-        ), // Spazio verticale per far respirare il design
-        // Richiamiamo la funzione helper per creare i blocchetti della lista in modo pulito
-        _creaCardEvento("Torneo di Briscola", "A 500m da te", "Oggi, 18:00"),
-        _creaCardEvento(
-          "Serata Giochi da Tavolo",
-          "A 1 km da te",
-          "Domani, 21:00",
-        ),
-        _creaCardEvento("Fifa 24 Lan Party", "A 2 km da te", "Sabato, 15:30"),
-      ],
+        );
+      },
     );
   }
 
-  // --- FUNZIONE HELPER PER IL DESIGN DELLA SINGOLA CARD ---
-  // Prende in input 3 testi (titolo, distanza, orario) e restituisce un pezzo di interfaccia completo
-  Widget _creaCardEvento(String titolo, String distanza, String orario) {
-    return Card(
-      color: Colors.white.withOpacity(
-        0.05,
-      ), // Sfondo leggermente trasparente (effetto vetro)
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ), // Bordi smussati
-      margin: const EdgeInsets.only(bottom: 15),
-      child: ListTile(
-        // L'icona a sinistra del testo
-        leading: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withOpacity(0.2),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.sports_esports, color: AppTheme.primaryColor),
-        ),
-        title: Text(
-          titolo,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(
-          "$distanza • $orario",
-          style: const TextStyle(color: Colors.white54),
-        ),
-        // L'icona a destra del testo (la freccetta)
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          color: Colors.white30,
-          size: 16,
-        ),
-
-        onTap: () => _mostraDettagliEvento(
-          titolo,
-          orario,
-          "Premi su 'Partecipa' per iscriverti a questo evento!",
-        ),
-      ),
-    );
-  }
-
-  // Widget pagina profilo
+  // --- PAGINA 2: PROFILO ---
   Widget _costruisciProfilo() {
-    return Center(
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircleAvatar(
-              radius: 60,
-              backgroundColor: AppTheme.primaryColor,
-              child: Icon(Icons.person, size: 60, color: Colors.white),
-            ),
+            const CircleAvatar(radius: 65, backgroundImage: NetworkImage('https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png')),
             const SizedBox(height: 20),
-            Text(
-              user?.email ?? 'Giocatore Ignoto',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(user?.email ?? 'giocatore@playzone.it', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.white10,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                'Livello 1: Principiante',
-                style: TextStyle(color: AppTheme.primaryColor),
-              ),
+            const Text('4.8/5 ⭐ Affidabilità', style: TextStyle(color: Colors.amber)),
+            const SizedBox(height: 30),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _statWidget("12", "Creati"),
+                _statWidget("45", "Partecipati"),
+                _statWidget("3", "Vinti"),
+              ],
             ),
             const SizedBox(height: 40),
-
-            // Bottone Logout messo comodo qui nel profilo
-            ElevatedButton.icon(
-              onPressed: _esci,
-              icon: const Icon(Icons.logout),
-              label: const Text('Esci dall\'account'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-              ),
-            ),
+            ElevatedButton.icon(onPressed: _esci, icon: const Icon(Icons.logout), label: const Text('Logout'), style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent)),
           ],
         ),
       ),
     );
   }
+
+  Widget _statWidget(String n, String t) => Column(children: [
+    Text(n, style: const TextStyle(color: AppTheme.primaryColor, fontSize: 24, fontWeight: FontWeight.bold)),
+    Text(t, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+  ]);
 }
