@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import '../screens/HomePage.dart';
 import '../theme/app_theme.dart';
+import '../services/event_service.dart';
 
 class MappaTab extends StatefulWidget {
   final Position? posizioneAttuale;
-  final List<Evento> eventi;
+  final List<EventoFirebase> eventi; // Modificato qui
 
   const MappaTab({
     super.key,
@@ -20,10 +20,9 @@ class MappaTab extends StatefulWidget {
 }
 
 class _MappaTabState extends State<MappaTab> {
-  // Variabile per ricordare su quale evento stiamo passando il mouse (o cliccando)
-  Evento? _eventoHovered;
+  // EventoFirebase invece di Evento
+  EventoFirebase? _eventoHovered;
 
-  // Colori neon per il tema gaming
   Color _getColoreCategoria(String categoria) {
     switch (categoria) {
       case 'Videogiochi':
@@ -35,7 +34,7 @@ class _MappaTabState extends State<MappaTab> {
       case 'Giochi da Tavolo':
         return Colors.orangeAccent;
       default:
-        return Colors.cyanAccent; // Colore neon di default
+        return Colors.cyanAccent;
     }
   }
 
@@ -50,7 +49,7 @@ class _MappaTabState extends State<MappaTab> {
       case 'Giochi da Tavolo':
         return Icons.casino;
       default:
-        return Icons.adjust; // Il "pallino" generico richiesto
+        return Icons.adjust;
     }
   }
 
@@ -67,52 +66,39 @@ class _MappaTabState extends State<MappaTab> {
       widget.posizioneAttuale!.longitude,
     );
 
-    // 1. CREIAMO IL RAGGIO DI 30 KM PER I NUOVI EVENTI
-    // Filtriamo gli eventi che sono stati appena creati (es. quelli senza partecipanti base)
     List<CircleMarker> cerchiNotifica = widget.eventi
-        .where(
-          (e) => e.partecipanti == 1,
-        ) // Usiamo questo come trucco per riconoscere i nuovi
+        .where((e) => e.partecipanti == 1)
         .map((e) {
           return CircleMarker(
             point: e.coordinate,
-            color: _getColoreCategoria(
-              e.categoria,
-            ).withOpacity(0.15), // Semitrasparente
+            color: _getColoreCategoria(e.categoria).withOpacity(0.15),
             borderColor: _getColoreCategoria(e.categoria),
             borderStrokeWidth: 2,
-            useRadiusInMeter:
-                true, // Fondamentale: calcola i metri reali sulla terra!
-            radius: 30000, // 30 km in metri
+            useRadiusInMeter: true,
+            radius: 30000,
           );
         })
         .toList();
 
-    // 2. CREIAMO I MARKER INTERATTIVI
     List<Marker> markersDinamici = widget.eventi.map((evento) {
       bool isHovered = _eventoHovered == evento;
       Color coloreNeon = _getColoreCategoria(evento.categoria);
 
       return Marker(
         point: evento.coordinate,
-        width: 180, // Molto largo per ospitare la nuvoletta senza tagliarla
-        height: 120, // Abbastanza alto per icona + nuvoletta
+        width: 180,
+        height: 120,
         alignment: Alignment.topCenter,
         child: MouseRegion(
-          // Si attiva passando il mouse (Web/Desktop)
           onEnter: (_) => setState(() => _eventoHovered = evento),
           onExit: (_) => setState(() => _eventoHovered = null),
           child: GestureDetector(
-            // Si attiva col tocco (Mobile)
             onTap: () =>
                 setState(() => _eventoHovered = isHovered ? null : evento),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // LA NUVOLETTA (Tooltip)
                 if (isHovered) _costruisciNuvoletta(evento, coloreNeon),
-
-                // L'ICONA NEON (Sempre visibile)
                 Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -137,7 +123,6 @@ class _MappaTabState extends State<MappaTab> {
       );
     }).toList();
 
-    // Aggiungiamo la nostra posizione al centro
     markersDinamici.add(
       Marker(
         point: centroMappa,
@@ -152,34 +137,26 @@ class _MappaTabState extends State<MappaTab> {
     );
 
     return FlutterMap(
-      options: MapOptions(
-        initialCenter: centroMappa,
-        initialZoom: 11.0, // Zoom un po' più lontano per vedere i 30km
-      ),
+      options: MapOptions(initialCenter: centroMappa, initialZoom: 11.0),
       children: [
-        // SFONDO MAPPA SCURO (Gaming Theme)
         TileLayer(
           urlTemplate:
               'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
           userAgentPackageName: 'com.playzone.app',
         ),
-        // DISEGNAMO PRIMA I CERCHI (così stanno sotto)
         CircleLayer(circles: cerchiNotifica),
-        // DISEGNAMO POI I MARKER E LE NUVOLETTE (così stanno sopra)
         MarkerLayer(markers: markersDinamici),
       ],
     );
   }
 
-  // WIDGET PER LA NUVOLETTA STILIZZATA
-  Widget _costruisciNuvoletta(Evento evento, Color coloreBordo) {
+  // Modificato qui: EventoFirebase invece di Evento
+  Widget _costruisciNuvoletta(EventoFirebase evento, Color coloreBordo) {
     return Container(
       margin: const EdgeInsets.only(bottom: 5),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppTheme.secondaryColor.withOpacity(
-          0.9,
-        ), // Sfondo scuro semitrasparente
+        color: AppTheme.secondaryColor.withOpacity(0.9),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: coloreBordo, width: 1.5),
         boxShadow: [
