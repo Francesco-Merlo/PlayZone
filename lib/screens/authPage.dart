@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../services/user_service.dart'; 
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -31,10 +32,20 @@ class _AuthPageState extends State<AuthPage> {
   // 2. METODO PER LA REGISTRAZIONE
   Future<void> createUser() async {
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
+      // 1. Crea l'account su Firebase Auth
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+          );
+
+      // 2. Crea il profilo reale sul Database Firestore!
+      if (userCredential.user != null) {
+        await UserService().creaProfiloSeNonEsiste(
+          userCredential.user!.uid,
+          userCredential.user!.email!,
+        );
+      }
     } on FirebaseAuthException catch (e) {
       setState(() {
         errorMessage = e.message ?? 'Errore di registrazione';
