@@ -11,8 +11,12 @@ class EventoFirebase {
   final LatLng coordinate;
 
   final String creatorEmail;
-  final String creatorId; // Aggiunto per riconoscere "chi" lo crea
-  final List<String> partecipantiId; //La lista degli iscritti
+  final String creatorId;
+  final List<String> partecipantiId;
+
+  // --- NUOVI CAMPI ---
+  final String livello;
+  final int maxPartecipanti;
 
   EventoFirebase({
     this.id,
@@ -24,11 +28,16 @@ class EventoFirebase {
     required this.coordinate,
     required this.creatorEmail,
     required this.creatorId,
-    this.partecipantiId = const [], // Di base, lista vuota
+    this.partecipantiId = const [],
+    required this.livello, // 
+    required this.maxPartecipanti, // 
   });
 
-  // Getter che calcola automaticamente i partecipanti (Creatore + Iscritti)
+  // Getter intelligente che calcola automaticamente i partecipanti (Creatore + Iscritti)
   int get partecipanti => 1 + partecipantiId.length;
+
+  // Getter che ci dice se la partita è piena!
+  bool get isCompleto => partecipanti >= maxPartecipanti;
 
   Map<String, dynamic> toMap() {
     return {
@@ -42,6 +51,8 @@ class EventoFirebase {
       'creatorEmail': creatorEmail,
       'creatorId': creatorId,
       'partecipantiId': partecipantiId,
+      'livello': livello, 
+      'maxPartecipanti': maxPartecipanti, 
     };
   }
 
@@ -56,8 +67,9 @@ class EventoFirebase {
       coordinate: LatLng(map['latitudine'] ?? 0.0, map['longitudine'] ?? 0.0),
       creatorEmail: map['creatorEmail'] ?? 'Sconosciuto',
       creatorId: map['creatorId'] ?? '',
-      // Trasforma l'array di Firebase in una lista Dart
       partecipantiId: List<String>.from(map['partecipantiId'] ?? []),
+      livello: map['livello'] ?? 'Amatoriale', // 
+      maxPartecipanti: map['maxPartecipanti'] ?? 10, // 
     );
   }
 }
@@ -65,54 +77,39 @@ class EventoFirebase {
 class EventService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // 1. SALVA EVENTO E AGGIORNA STATISTICHE CREATORE
   Future<void> salvaEvento(EventoFirebase evento) async {
-    WriteBatch batch = _db.batch(); // Inizia l'operazione multipla
-
-    // a. Salva l'evento
+    WriteBatch batch = _db.batch();
     DocumentReference nuovoEventoRef = _db.collection('eventi').doc();
     batch.set(nuovoEventoRef, evento.toMap());
 
-    // b. Aumenta la statistica "Eventi Creati" nel profilo di chi lo ha creato
     DocumentReference utenteRef = _db
         .collection('utenti')
         .doc(evento.creatorId);
     batch.update(utenteRef, {'eventiCreati': FieldValue.increment(1)});
-
-    await batch.commit(); // Esegue tutto insieme
+    await batch.commit();
   }
 
-  // 2. PARTECIPA A UN EVENTO
   Future<void> partecipaEvento(String eventoId, String userId) async {
     WriteBatch batch = _db.batch();
     DocumentReference eventoRef = _db.collection('eventi').doc(eventoId);
     DocumentReference utenteRef = _db.collection('utenti').doc(userId);
 
-    // a. Aggiunge il tuo ID alla lista iscritti dell'evento
     batch.update(eventoRef, {
       'partecipantiId': FieldValue.arrayUnion([userId]),
     });
-
-    // b. Aumenta la tua statistica "Eventi Partecipati"
     batch.update(utenteRef, {'eventiPartecipati': FieldValue.increment(1)});
-
     await batch.commit();
   }
 
-  // 3. ABBANDONA UN EVENTO
   Future<void> abbandonaEvento(String eventoId, String userId) async {
     WriteBatch batch = _db.batch();
     DocumentReference eventoRef = _db.collection('eventi').doc(eventoId);
     DocumentReference utenteRef = _db.collection('utenti').doc(userId);
 
-    // a. Rimuove il tuo ID dalla lista iscritti
     batch.update(eventoRef, {
       'partecipantiId': FieldValue.arrayRemove([userId]),
     });
-
-    // b. Diminuisce la tua statistica
     batch.update(utenteRef, {'eventiPartecipati': FieldValue.increment(-1)});
-
     await batch.commit();
   }
 
