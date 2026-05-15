@@ -14,7 +14,6 @@ class EventoFirebase {
   final String creatorId;
   final List<String> partecipantiId;
 
-  // --- NUOVI CAMPI ---
   final String livello;
   final int maxPartecipanti;
 
@@ -29,14 +28,12 @@ class EventoFirebase {
     required this.creatorEmail,
     required this.creatorId,
     this.partecipantiId = const [],
-    required this.livello, // 
-    required this.maxPartecipanti, // 
+    required this.livello,
+    required this.maxPartecipanti,
   });
 
-  // Getter intelligente che calcola automaticamente i partecipanti (Creatore + Iscritti)
   int get partecipanti => 1 + partecipantiId.length;
 
-  // Getter che ci dice se la partita è piena!
   bool get isCompleto => partecipanti >= maxPartecipanti;
 
   Map<String, dynamic> toMap() {
@@ -51,8 +48,8 @@ class EventoFirebase {
       'creatorEmail': creatorEmail,
       'creatorId': creatorId,
       'partecipantiId': partecipantiId,
-      'livello': livello, 
-      'maxPartecipanti': maxPartecipanti, 
+      'livello': livello,
+      'maxPartecipanti': maxPartecipanti,
     };
   }
 
@@ -68,8 +65,8 @@ class EventoFirebase {
       creatorEmail: map['creatorEmail'] ?? 'Sconosciuto',
       creatorId: map['creatorId'] ?? '',
       partecipantiId: List<String>.from(map['partecipantiId'] ?? []),
-      livello: map['livello'] ?? 'Amatoriale', // 
-      maxPartecipanti: map['maxPartecipanti'] ?? 10, // 
+      livello: map['livello'] ?? 'Amatoriale',
+      maxPartecipanti: map['maxPartecipanti'] ?? 10,
     );
   }
 }
@@ -110,6 +107,20 @@ class EventService {
       'partecipantiId': FieldValue.arrayRemove([userId]),
     });
     batch.update(utenteRef, {'eventiPartecipati': FieldValue.increment(-1)});
+    await batch.commit();
+  }
+
+  // --- NUOVA FUNZIONE: ELIMINA EVENTO ---
+  Future<void> eliminaEvento(String eventoId, String userId) async {
+    WriteBatch batch = _db.batch();
+    DocumentReference eventoRef = _db.collection('eventi').doc(eventoId);
+    DocumentReference utenteRef = _db.collection('utenti').doc(userId);
+
+    // Elimina il documento dell'evento
+    batch.delete(eventoRef);
+    // Rimuove 1 dalla statistica degli eventi creati
+    batch.update(utenteRef, {'eventiCreati': FieldValue.increment(-1)});
+
     await batch.commit();
   }
 

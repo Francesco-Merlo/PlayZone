@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../theme/app_theme.dart';
 import '../services/user_service.dart';
 
@@ -15,63 +18,89 @@ class ProfiloTab extends StatefulWidget {
 
 class _ProfiloTabState extends State<ProfiloTab> {
   final UserService _userService = UserService();
+  bool _caricamentoFoto = false;
 
-  // Funzione per mostrare il popup di modifica nome
-  void _mostraDialogModificaNome(String nomeAttuale) {
-    final TextEditingController nomeCtrl = TextEditingController(
-      text: nomeAttuale,
+  // Funzione per cambiare la FOTO
+  Future<void> _cambiaFoto() async {
+    final ImagePicker picker = ImagePicker();
+    // 1. Scegli la foto dalla galleria
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 50,
     );
 
+    if (image != null && widget.user != null) {
+      setState(() => _caricamentoFoto = true);
+      try {
+        // 2. Carica il file su Firebase Storage
+        File file = File(image.path);
+        String fileName = 'profili/${widget.user!.uid}.jpg';
+        Reference ref = FirebaseStorage.instance.ref().child(fileName);
+
+        await ref.putFile(file);
+
+        // 3. Prendi il link pubblico e salvalo su Firestore
+        String downloadUrl = await ref.getDownloadURL();
+        await _userService.aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
+
+        if (mounted)
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Foto aggiornata!")));
+      } catch (e) {
+        print("Errore caricamento: $e");
+      } finally {
+        setState(() => _caricamentoFoto = false);
+      }
+    }
+  }
+
+  // Funzione per modificare la BIO
+  void _mostraDialogBio(String bioAttuale) {
+    final TextEditingController bioCtrl = TextEditingController(
+      text: bioAttuale,
+    );
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppTheme.secondaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-            side: const BorderSide(color: AppTheme.primaryColor),
+      builder: (context) => AlertDialog(
+        backgroundColor: AppTheme.secondaryColor,
+        title: const Text(
+          "Modifica Bio",
+          style: TextStyle(color: Colors.white),
+        ),
+        content: TextField(
+          controller: bioCtrl,
+          maxLines: 3,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: "Racconta qualcosa di te...",
           ),
-          title: const Text(
-            "Modifica Username",
-            style: TextStyle(color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Annulla"),
           ),
-          content: TextField(
-            controller: nomeCtrl,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(labelText: 'Nuovo Username'),
+          ElevatedButton(
+            onPressed: () async {
+              await _userService.aggiornaBio(
+                widget.user!.uid,
+                bioCtrl.text.trim(),
+              );
+              if (mounted) Navigator.pop(context);
+            },
+            child: const Text("Salva"),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                "Annulla",
-                style: TextStyle(color: Colors.white54),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (nomeCtrl.text.trim().isNotEmpty && widget.user != null) {
-                  await _userService.aggiornaUsername(
-                    widget.user!.uid,
-                    nomeCtrl.text.trim(),
-                  );
-                  if (context.mounted) Navigator.pop(context);
-                }
-              },
-              child: const Text("Salva"),
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.user == null)
-      return const Center(child: Text("Utente non loggato"));
+      return const Center(child: Text("Utente non trovato"));
 
-    // Usiamo StreamBuilder per ascoltare i cambiamenti del profilo in tempo reale
     return StreamBuilder<UtenteFirebase?>(
       stream: _userService.getProfiloStream(widget.user!.uid),
       builder: (context, snapshot) {
@@ -81,132 +110,163 @@ class _ProfiloTabState extends State<ProfiloTab> {
           );
         }
 
-        // Se l'utente non ha ancora il profilo su Firestore, mostriamo i dati vecchi di fallback
         final profilo = snapshot.data;
-        final String email =
-            profilo?.email ?? widget.user!.email ?? 'Nessuna email';
-        final String username = profilo?.username ?? 'Giocatore_Sconosciuto';
-        final int creati = profilo?.eventiCreati ?? 0;
-        final int partecipati = profilo?.eventiPartecipati ?? 0;
+        final String username = profilo?.username ?? 'Giocatore';
+        final String bio = profilo?.bio ?? 'Appassionato di sport!';
 
         return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: [
-                Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    CircleAvatar(
-                      radius: 65,
-                      backgroundImage: NetworkImage(
-                        profilo?.fotoProfilo ??
-                            'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png',
-                      ),
-                      backgroundColor: Colors.transparent,
+          child: Column(
+            children: [
+              const SizedBox(height: 30),
+              // AVATAR CON CARICAMENTO
+              Stack(
+                alignment: Alignment.bottomRight,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AppTheme.primaryColor,
+                      shape: BoxShape.circle,
                     ),
-                    // Futuro bottone per cambiare foto profilo
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppTheme.primaryColor,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.camera_alt,
-                          size: 18,
-                          color: Colors.white,
+                    child: CircleAvatar(
+                      radius: 70,
+                      backgroundColor: AppTheme.secondaryColor,
+                      backgroundImage: NetworkImage(profilo?.fotoProfilo ?? ''),
+                      child: _caricamentoFoto
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : null,
+                    ),
+                  ),
+                  CircleAvatar(
+                    backgroundColor: AppTheme.primaryColor,
+                    child: IconButton(
+                      icon: const Icon(Icons.edit, color: Colors.white),
+                      onPressed: _cambiaFoto,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                username,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              Text(
+                widget.user!.email!,
+                style: const TextStyle(color: Colors.white54),
+              ),
+
+              const SizedBox(height: 25),
+
+              // SEZIONE BIO ARRICCHITA
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: InkWell(
+                  onTap: () => _mostraDialogBio(bio),
+                  child: Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.format_quote,
+                          color: AppTheme.primaryColor,
                         ),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "Funzione 'Cambia Foto' in arrivo!",
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                        Text(
+                          bio,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Nome utente cliccabile per modificarlo
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      username,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit,
-                        color: Colors.grey,
-                        size: 20,
-                      ),
-                      onPressed: () => _mostraDialogModificaNome(username),
-                    ),
-                  ],
-                ),
-
-                // Mostriamo l'email sotto in piccolo
-                Text(
-                  email,
-                  style: const TextStyle(color: Colors.white54, fontSize: 14),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  '4.8/5 ⭐ Affidabilità',
-                  style: TextStyle(color: Colors.amber),
-                ),
-
-                const SizedBox(height: 40),
-                // Le vere statistiche
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _statWidget(creati.toString(), "Eventi\nCreati"),
-                    _statWidget(partecipati.toString(), "Eventi\nPartecipati"),
-                  ],
-                ),
-
-                const SizedBox(height: 50),
-                ElevatedButton.icon(
-                  onPressed: widget.onLogout,
-                  icon: const Icon(Icons.logout),
-                  label: const Text('Logout'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              const SizedBox(height: 40),
+
+              // STATISTICHE IN CARD
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _statCard(
+                    profilo?.eventiCreati.toString() ?? '0',
+                    "Creati",
+                    Icons.emoji_events,
+                  ),
+                  _statCard(
+                    profilo?.eventiPartecipati.toString() ?? '0',
+                    "Partecipati",
+                    Icons.groups,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 50),
+
+              // LOGOUT
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: widget.onLogout,
+                    icon: const Icon(Icons.logout, color: Colors.redAccent),
+                    label: const Text(
+                      "ESCI DALL'ACCOUNT",
+                      style: TextStyle(color: Colors.redAccent),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.redAccent),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 30),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _statWidget(String n, String t) => Column(
-    children: [
-      Text(
-        n,
-        style: const TextStyle(
-          color: AppTheme.primaryColor,
-          fontSize: 26,
-          fontWeight: FontWeight.bold,
-        ),
+  Widget _statCard(String valore, String etichetta, IconData icona) {
+    return Container(
+      width: 140,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.secondaryColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white10),
       ),
-      const SizedBox(height: 5),
-      Text(
-        t,
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.grey, fontSize: 12),
+      child: Column(
+        children: [
+          Icon(icona, color: AppTheme.primaryColor),
+          const SizedBox(height: 10),
+          Text(
+            valore,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          Text(
+            etichetta,
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+        ],
       ),
-    ],
-  );
+    );
+  }
 }

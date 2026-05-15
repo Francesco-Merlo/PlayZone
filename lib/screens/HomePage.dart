@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // Aggiunto per filtrare i numeri
+import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -27,7 +27,6 @@ class _HomePageState extends State<HomePage> {
   bool _caricamentoPosizione = true;
   final double _raggioAzioneMetri = 30000;
 
-  // Variabili per i nuovi campi del Form
   String _categoriaSelezionata = 'Calcio';
   final List<String> _categorieDisponibili = [
     'Calcio',
@@ -106,13 +105,12 @@ class _HomePageState extends State<HomePage> {
       );
   }
 
-  //POPUP DETTAGLI CON BLOCCO POSTI PIENI
   void _mostraDettagli(EventoFirebase evento) {
     if (user == null) return;
 
     bool isCreatore = evento.creatorId == user!.uid;
     bool isPartecipante = evento.partecipantiId.contains(user!.uid);
-    bool isCompleto = evento.isCompleto; // Controlliamo se è pieno!
+    bool isCompleto = evento.isCompleto;
 
     showModalBottomSheet(
       context: context,
@@ -151,17 +149,12 @@ class _HomePageState extends State<HomePage> {
               _rigaInfo(Icons.calendar_today, evento.orario),
               _rigaInfo(Icons.location_on, evento.luogo),
               _rigaInfo(Icons.category, evento.categoria),
-              _rigaInfo(
-                Icons.leaderboard,
-                "Livello: ${evento.livello}",
-              ), // NUOVO
-              // Mostra quanti posti ci sono in totale e quanti liberi
+              _rigaInfo(Icons.leaderboard, "Livello: ${evento.livello}"),
               _rigaInfo(
                 Icons.people,
                 "${evento.partecipanti} / ${evento.maxPartecipanti} Giocatori confermati",
                 coloreTesto: isCompleto ? Colors.redAccent : Colors.white70,
               ),
-
               const Divider(color: Colors.white24, height: 40),
               const Text(
                 "DESCRIZIONE",
@@ -185,21 +178,110 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 30),
 
               if (isCreatore)
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text(
-                      "👑 Sei l'organizzatore di questo evento",
-                      style: TextStyle(
-                        color: AppTheme.primaryColor,
-                        fontWeight: FontWeight.bold,
+                Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        "👑 Sei l'organizzatore di questo evento",
+                        style: TextStyle(
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 15),
+
+                    // --- NUOVO: BOTTONE ELIMINA EVENTO ---
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          // Popup di sicurezza
+                          bool conferma =
+                              await showDialog(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  backgroundColor: AppTheme.secondaryColor,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                    side: const BorderSide(
+                                      color: Colors.redAccent,
+                                    ),
+                                  ),
+                                  title: const Text(
+                                    "Elimina Evento",
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                  content: const Text(
+                                    "Sei sicuro di voler annullare questo evento? Verrà eliminato definitivamente.",
+                                    style: TextStyle(color: Colors.white70),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: const Text(
+                                        "Indietro",
+                                        style: TextStyle(color: Colors.white54),
+                                      ),
+                                    ),
+                                    ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.redAccent,
+                                      ),
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text(
+                                        "Si, Elimina",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ) ??
+                              false;
+
+                          // Se ha detto sì, cancelliamo dal DB
+                          if (conferma) {
+                            await _eventService.eliminaEvento(
+                              evento.id!,
+                              user!.uid,
+                            );
+                            if (context.mounted) {
+                              Navigator.pop(context); // Chiude il pannello
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Evento annullato e cancellato!',
+                                  ),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.delete_forever,
+                          color: Colors.white,
+                        ),
+                        label: const Text(
+                          "ELIMINA EVENTO",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                      ),
+                    ),
+                  ],
                 )
               else
                 Column(
@@ -215,7 +297,6 @@ class _HomePageState extends State<HomePage> {
                             );
                             if (context.mounted) Navigator.pop(context);
                           } else if (!isCompleto) {
-                            // Si iscrive solo se NON è completo
                             await _eventService.partecipaEvento(
                               evento.id!,
                               user!.uid,
@@ -223,7 +304,6 @@ class _HomePageState extends State<HomePage> {
                             if (context.mounted) Navigator.pop(context);
                           }
                         },
-                        // Cambia icona e colore dinamicamente
                         icon: Icon(
                           isPartecipante
                               ? Icons.remove_circle_outline
@@ -305,15 +385,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  //FORM AGGIUNGI EVENTO
   void _mostraDialogAggiungiEvento() {
     final TextEditingController titoloCtrl = TextEditingController();
     final TextEditingController orarioCtrl = TextEditingController();
     final TextEditingController luogoCtrl = TextEditingController();
     final TextEditingController descCtrl = TextEditingController();
-    final TextEditingController maxPartCtrl = TextEditingController(
-      text: '10',
-    ); // Default 10 giocatori
+    final TextEditingController maxPartCtrl = TextEditingController(text: '10');
 
     showDialog(
       context: context,
@@ -431,7 +508,7 @@ class _HomePageState extends State<HomePage> {
                             keyboardType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                            ], // Solo numeri!
+                            ],
                             style: const TextStyle(color: Colors.white),
                             decoration: const InputDecoration(
                               labelText: 'Giocatori Max',
@@ -485,7 +562,6 @@ class _HomePageState extends State<HomePage> {
                         user == null)
                       return;
 
-                    // Converte il numero di giocatori inserito, minimo 2 giocatori
                     int maxP = int.tryParse(maxPartCtrl.text) ?? 10;
                     if (maxP < 2) maxP = 2;
 
@@ -497,8 +573,8 @@ class _HomePageState extends State<HomePage> {
                       categoria: _categoriaSelezionata,
                       creatorEmail: user!.email ?? 'sconosciuto',
                       creatorId: user!.uid,
-                      livello: _livelloSelezionato, // NUOVO CAMPO
-                      maxPartecipanti: maxP, // NUOVO CAMPO
+                      livello: _livelloSelezionato,
+                      maxPartecipanti: maxP,
                       coordinate: LatLng(
                         _posizioneAttuale!.latitude + 0.002,
                         _posizioneAttuale!.longitude + 0.002,
