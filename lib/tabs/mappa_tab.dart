@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import '../theme/app_theme.dart';
+import 'package:geolocator/geolocator.dart';
 import '../services/event_service.dart';
+import '../theme/app_theme.dart';
 
-class MappaTab extends StatefulWidget {
+class MappaTab extends StatelessWidget {
   final Position? posizioneAttuale;
-  final List<EventoFirebase> eventi; // Modificato qui
+  final List<EventoFirebase> eventi;
 
   const MappaTab({
     super.key,
@@ -15,175 +15,126 @@ class MappaTab extends StatefulWidget {
     required this.eventi,
   });
 
-  @override
-  State<MappaTab> createState() => _MappaTabState();
-}
-
-class _MappaTabState extends State<MappaTab> {
-  // EventoFirebase invece di Evento
-  EventoFirebase? _eventoHovered;
-
-  Color _getColoreCategoria(String categoria) {
+  // 1. Funzione magica per scegliere l'icona
+  Icon _getIconaPerSport(String categoria) {
     switch (categoria) {
-      case 'Videogiochi':
-        return Colors.purpleAccent;
       case 'Calcio':
-        return Colors.greenAccent;
+        return const Icon(Icons.sports_soccer, color: Colors.white, size: 24);
       case 'Tennis':
-        return Colors.yellowAccent;
-      case 'Giochi da Tavolo':
-        return Colors.orangeAccent;
+      case 'Padel':
+        return const Icon(Icons.sports_tennis, color: Colors.white, size: 24);
+      case 'Basket':
+        return const Icon(
+          Icons.sports_basketball,
+          color: Colors.white,
+          size: 24,
+        );
+      case 'Pallavolo':
+        return const Icon(
+          Icons.sports_volleyball,
+          color: Colors.white,
+          size: 24,
+        );
+      case 'Videogiochi':
+        return const Icon(Icons.videogame_asset, color: Colors.white, size: 24);
       default:
-        return Colors.cyanAccent;
+        return const Icon(Icons.location_on, color: Colors.white, size: 24);
     }
   }
 
-  IconData _getIconaCategoria(String categoria) {
+  // 2. Funzione per scegliere il colore di sfondo del marker
+  Color _getColorePerSport(String categoria) {
     switch (categoria) {
-      case 'Videogiochi':
-        return Icons.sports_esports;
       case 'Calcio':
-        return Icons.sports_soccer;
+        return Colors.green.shade600;
+      case 'Basket':
+        return Colors.orange.shade600;
       case 'Tennis':
-        return Icons.sports_tennis;
-      case 'Giochi da Tavolo':
-        return Icons.casino;
+      case 'Padel':
+        return Colors.yellow.shade700;
+      case 'Pallavolo':
+        return Colors.blue.shade600;
+      case 'Videogiochi':
+        return Colors.deepPurple.shade500;
       default:
-        return Icons.adjust;
+        return AppTheme.primaryColor;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.posizioneAttuale == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppTheme.primaryColor),
-      );
-    }
-
-    LatLng centroMappa = LatLng(
-      widget.posizioneAttuale!.latitude,
-      widget.posizioneAttuale!.longitude,
-    );
-
-    List<CircleMarker> cerchiNotifica = widget.eventi
-        .where((e) => e.partecipanti == 1)
-        .map((e) {
-          return CircleMarker(
-            point: e.coordinate,
-            color: _getColoreCategoria(e.categoria).withOpacity(0.15),
-            borderColor: _getColoreCategoria(e.categoria),
-            borderStrokeWidth: 2,
-            useRadiusInMeter: true,
-            radius: 30000,
-          );
-        })
-        .toList();
-
-    List<Marker> markersDinamici = widget.eventi.map((evento) {
-      bool isHovered = _eventoHovered == evento;
-      Color coloreNeon = _getColoreCategoria(evento.categoria);
-
-      return Marker(
-        point: evento.coordinate,
-        width: 180,
-        height: 120,
-        alignment: Alignment.topCenter,
-        child: MouseRegion(
-          onEnter: (_) => setState(() => _eventoHovered = evento),
-          onExit: (_) => setState(() => _eventoHovered = null),
-          child: GestureDetector(
-            onTap: () =>
-                setState(() => _eventoHovered = isHovered ? null : evento),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (isHovered) _costruisciNuvoletta(evento, coloreNeon),
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: coloreNeon.withOpacity(0.8),
-                        blurRadius: 15,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    _getIconaCategoria(evento.categoria),
-                    color: Colors.white,
-                    size: 35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }).toList();
-
-    markersDinamici.add(
-      Marker(
-        point: centroMappa,
-        width: 40,
-        height: 40,
-        child: const Icon(
-          Icons.my_location,
-          color: Colors.blueAccent,
-          size: 30,
-        ),
-      ),
-    );
+    // Se non abbiamo il GPS, cadiamo a Roma di default
+    final center = posizioneAttuale != null
+        ? LatLng(posizioneAttuale!.latitude, posizioneAttuale!.longitude)
+        : const LatLng(41.9028, 12.4964);
 
     return FlutterMap(
-      options: MapOptions(initialCenter: centroMappa, initialZoom: 11.0),
+      options: MapOptions(
+        initialCenter: center,
+        initialZoom: 14.0, // Uno zoom bello vicino
+      ),
       children: [
         TileLayer(
-          urlTemplate:
-              'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-          userAgentPackageName: 'com.playzone.app',
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.example.playzone',
         ),
-        CircleLayer(circles: cerchiNotifica),
-        MarkerLayer(markers: markersDinamici),
-      ],
-    );
-  }
+        MarkerLayer(
+          markers: [
+            // IL TUO MARKER (Pallino blu pulsante)
+            if (posizioneAttuale != null)
+              Marker(
+                point: center,
+                width: 60,
+                height: 60,
+                child: const Icon(
+                  Icons.my_location,
+                  color: Colors.blueAccent,
+                  size: 35,
+                ),
+              ),
 
-  // Modificato qui: EventoFirebase invece di Evento
-  Widget _costruisciNuvoletta(EventoFirebase evento, Color coloreBordo) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 5),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppTheme.secondaryColor.withOpacity(0.9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: coloreBordo, width: 1.5),
-        boxShadow: [
-          BoxShadow(color: coloreBordo.withOpacity(0.3), blurRadius: 10),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            evento.titolo,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            "${evento.orario}\n${evento.partecipanti} Partecipanti",
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+            // I MARKER DEGLI EVENTI (Colorati e con icona)
+            ...eventi.map((evento) {
+              return Marker(
+                point: evento.coordinate,
+                width: 45,
+                height: 45,
+                child: GestureDetector(
+                  onTap: () {
+                    // Cliccando sul marker esce un piccolo toast col nome dell'evento!
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          evento.titolo,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        backgroundColor: _getColorePerSport(evento.categoria),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: _getColorePerSport(evento.categoria),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black45,
+                          blurRadius: 4,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: _getIconaPerSport(evento.categoria),
+                  ),
+                ),
+              );
+            }).toList(),
+          ],
+        ),
+      ],
     );
   }
 }
