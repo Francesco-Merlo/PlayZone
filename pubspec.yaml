@@ -36,13 +36,14 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: ^4.6.0
   firebase_auth: ^6.3.0
-  cloud_firestore: 6.2.0
+  cloud_firestore: ^6.4.1
   geolocator: ^14.0.2
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   url_launcher: ^6.3.0
   image_picker: ^1.1.2     
-  firebase_storage: 13.2.0
+  firebase_storage: ^13.4.1
+  provider: ^6.1.5+1
 
 dev_dependencies:
   flutter_test:
