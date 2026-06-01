@@ -10,14 +10,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/lib/providers/app_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_07_05_2026_17_23_[Changes]/shelved.patch" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_07_05_2026_17_23__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/providers/app_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/app_provider.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,7 +21,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="173" />
+    <option name="cachedIndexableFilesCount" value="175" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileEditorManager">
@@ -134,7 +130,16 @@
       <workItem from="1778839910118" duration="2441000" />
       <workItem from="1779114795092" duration="772000" />
       <workItem from="1779638541372" duration="33000" />
-      <workItem from="1779642684088" duration="1731000" />
+      <workItem from="1779642684088" duration="3043000" />
+      <workItem from="1779714346993" duration="27000" />
+      <workItem from="1779725038652" duration="880000" />
+      <workItem from="1779730184141" duration="555000" />
+      <workItem from="1779737026572" duration="259000" />
+      <workItem from="1779739668959" duration="6000" />
+      <workItem from="1779805335878" duration="535000" />
+      <workItem from="1780324841990" duration="575000" />
+      <workItem from="1780326754093" duration="1111000" />
+      <workItem from="1780327900926" duration="337000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -152,7 +157,15 @@
       <option name="project" value="LOCAL" />
       <updated>1778167450884</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="refactor: architettura di stato con Provider Pattern &#10;-m &quot;Separata la logica di business dalla UI. Creato AppProvider per gestire GPS, indici e filtri. Trasformata HomePage in StatelessWidget per massimizzare le performance.&quot;">
+      <option name="closed" value="true" />
+      <created>1779644655002</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1779644655002</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -209,7 +222,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Risoluzione problemi con intellij" />
-    <option name="LAST_COMMIT_MESSAGE" value="Risoluzione problemi con intellij" />
+    <MESSAGE value="refactor: architettura di stato con Provider Pattern &#10;-m &quot;Separata la logica di business dalla UI. Creato AppProvider per gestire GPS, indici e filtri. Trasformata HomePage in StatelessWidget per massimizzare le performance.&quot;" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: architettura di stato con Provider Pattern &#10;-m &quot;Separata la logica di business dalla UI. Creato AppProvider per gestire GPS, indici e filtri. Trasformata HomePage in StatelessWidget per massimizzare le performance.&quot;" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
