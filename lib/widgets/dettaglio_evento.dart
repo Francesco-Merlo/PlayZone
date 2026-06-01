@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 import '../services/event_service.dart';
 

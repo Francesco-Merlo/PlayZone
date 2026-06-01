@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 import '../services/event_service.dart';
 import '../providers/app_provider.dart';

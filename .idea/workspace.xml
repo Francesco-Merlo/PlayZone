@@ -9,11 +9,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150  &quot;">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/models/sport_event.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_event.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -139,7 +143,7 @@
       <workItem from="1779805335878" duration="535000" />
       <workItem from="1780324841990" duration="575000" />
       <workItem from="1780326754093" duration="1111000" />
-      <workItem from="1780327900926" duration="5290000" />
+      <workItem from="1780327900926" duration="7178000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -181,7 +185,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780329832227</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;">
+      <option name="closed" value="true" />
+      <created>1780333450149</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1780333450149</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -242,7 +254,8 @@
     <MESSAGE value="fix: app più fluida" />
     <MESSAGE value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150  &quot;" />
     <MESSAGE value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150&quot;" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150&quot;" />
+    <MESSAGE value="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:latlong2/latlong.dart';
 import 'dart:math';
+import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 import '../services/event_service.dart';
 import '../providers/app_provider.dart';

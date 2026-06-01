@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/sport_event.dart';
 import '../services/event_service.dart';
 import '../theme/app_theme.dart';
 

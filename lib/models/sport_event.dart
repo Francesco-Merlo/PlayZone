@@ -1,55 +1,71 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:latlong2/latlong.dart';
 
-class SportEvent {
-  final String id;
+class EventoFirebase {
+  String? id;
+  final String titolo;
+  final String orario;
+  final String descrizione;
+  final String luogo;
+  final String categoria;
+  final LatLng coordinate;
+
+  final String creatorEmail;
   final String creatorId;
-  final String sport;
-  final String livello; // es. Principiante, Intermedio, Pro
-  final int partecipantiMancanti;
-  final String luogoNome;
-  final GeoPoint posizione;
-  final DateTime orario;
-  final String contatto; // Telefono o Social
+  final List<String> partecipantiId;
 
-  SportEvent({
-    required this.id,
-    required this.creatorId,
-    required this.sport,
-    required this.livello,
-    required this.partecipantiMancanti,
-    required this.luogoNome,
-    required this.posizione,
+  final String livello;
+  final int maxPartecipanti;
+
+  EventoFirebase({
+    this.id,
+    required this.titolo,
     required this.orario,
-    required this.contatto,
+    required this.descrizione,
+    required this.luogo,
+    required this.categoria,
+    required this.coordinate,
+    required this.creatorEmail,
+    required this.creatorId,
+    this.partecipantiId = const [],
+    required this.livello,
+    required this.maxPartecipanti,
   });
 
-  // Converte un documento Firestore in un oggetto SportEvent
-  factory SportEvent.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
-    return SportEvent(
-      id: doc.id,
-      creatorId: data['creatorId'] ?? '',
-      sport: data['sport'] ?? '',
-      livello: data['livello'] ?? '',
-      partecipantiMancanti: data['partecipantiMancanti'] ?? 0,
-      luogoNome: data['luogoNome'] ?? '',
-      posizione: data['posizione'] as GeoPoint,
-      orario: (data['orario'] as Timestamp).toDate(),
-      contatto: data['contatto'] ?? '',
-    );
-  }
+  int get partecipanti => 1 + partecipantiId.length;
 
-  // Converte l'oggetto in JSON per salvarlo su Firestore
+  bool get isCompleto => partecipanti >= maxPartecipanti;
+
   Map<String, dynamic> toMap() {
     return {
+      'titolo': titolo,
+      'orario': orario,
+      'descrizione': descrizione,
+      'luogo': luogo,
+      'categoria': categoria,
+      'latitudine': coordinate.latitude,
+      'longitudine': coordinate.longitude,
+      'creatorEmail': creatorEmail,
       'creatorId': creatorId,
-      'sport': sport,
+      'partecipantiId': partecipantiId,
       'livello': livello,
-      'partecipantiMancanti': partecipantiMancanti,
-      'luogoNome': luogoNome,
-      'posizione': posizione,
-      'orario': Timestamp.fromDate(orario),
-      'contatto': contatto,
+      'maxPartecipanti': maxPartecipanti,
     };
+  }
+
+  factory EventoFirebase.fromMap(Map<String, dynamic> map, String documentId) {
+    return EventoFirebase(
+      id: documentId,
+      titolo: map['titolo'] ?? 'Senza Titolo',
+      orario: map['orario'] ?? '',
+      descrizione: map['descrizione'] ?? '',
+      luogo: map['luogo'] ?? '',
+      categoria: map['categoria'] ?? 'Altro',
+      coordinate: LatLng(map['latitudine'] ?? 0.0, map['longitudine'] ?? 0.0),
+      creatorEmail: map['creatorEmail'] ?? 'Sconosciuto',
+      creatorId: map['creatorId'] ?? '',
+      partecipantiId: List<String>.from(map['partecipantiId'] ?? []),
+      livello: map['livello'] ?? 'Amatoriale',
+      maxPartecipanti: map['maxPartecipanti'] ?? 10,
+    );
   }
 }

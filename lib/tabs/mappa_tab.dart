@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart'; // 📦 IMPORTANTE: Il nuovo pacchetto
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
-import '../services/event_service.dart';
+import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 
 class MappaTab extends StatelessWidget {
@@ -19,7 +19,7 @@ class MappaTab extends StatelessWidget {
   Icon _getIconaPerSport(String categoria) {
     switch (categoria) {
       case 'Calcio': return const Icon(Icons.sports_soccer, color: Colors.white, size: 24);
-      case 'Tennis': return const Icon(Icons.sports_tennis, color : Colors.white, size: 24)
+      case 'Tennis': return const Icon(Icons.sports_tennis, color : Colors.white, size: 24);
       case 'Padel': return const Icon(Icons.sports_tennis, color: Colors.white, size: 24);
       case 'Basket': return const Icon(Icons.sports_basketball, color: Colors.white, size: 24);
       case 'Pallavolo': return const Icon(Icons.sports_volleyball, color: Colors.white, size: 24);
