@@ -9,11 +9,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="fix: app più fluida">
-      <change afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150  &quot;">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -139,7 +139,7 @@
       <workItem from="1779805335878" duration="535000" />
       <workItem from="1780324841990" duration="575000" />
       <workItem from="1780326754093" duration="1111000" />
-      <workItem from="1780327900926" duration="1584000" />
+      <workItem from="1780327900926" duration="5290000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -173,7 +173,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780328541274</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150  &quot;">
+      <option name="closed" value="true" />
+      <created>1780329832227</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1780329832227</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -232,7 +240,9 @@
     <MESSAGE value="Risoluzione problemi con intellij" />
     <MESSAGE value="refactor: architettura di stato con Provider Pattern &#10;-m &quot;Separata la logica di business dalla UI. Creato AppProvider per gestire GPS, indici e filtri. Trasformata HomePage in StatelessWidget per massimizzare le performance.&quot;" />
     <MESSAGE value="fix: app più fluida" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix: app più fluida" />
+    <MESSAGE value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150  &quot;" />
+    <MESSAGE value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150&quot;" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150&quot;" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
