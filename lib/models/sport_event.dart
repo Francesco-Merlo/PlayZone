@@ -1,40 +1,56 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
 
 class EventoFirebase {
-  String? id;
+  final String id;
   final String titolo;
   final String orario;
   final String descrizione;
   final String luogo;
   final String categoria;
   final LatLng coordinate;
-
-  final String creatorEmail;
-  final String creatorId;
-  final List<String> partecipantiId;
-
+  // Campi per la relazione:
   final String livello;
-  final int maxPartecipanti;
+  final int partecipantiMancanti;
+  final String contatto;
+  final String creatoreId;
 
   EventoFirebase({
-    this.id,
+    required this.id,
     required this.titolo,
     required this.orario,
     required this.descrizione,
     required this.luogo,
     required this.categoria,
     required this.coordinate,
-    required this.creatorEmail,
-    required this.creatorId,
-    this.partecipantiId = const [],
     required this.livello,
-    required this.maxPartecipanti,
+    required this.partecipantiMancanti,
+    required this.contatto,
+    required this.creatoreId,
   });
 
-  int get partecipanti => 1 + partecipantiId.length;
+  // 1. Trasforma i dati scaricati dal Database in un Oggetto Flutter
+  factory EventoFirebase.fromFirestore(DocumentSnapshot doc) {
+    Map data = doc.data() as Map<String, dynamic>;
+    GeoPoint geo =
+        data['coordinate'] ??
+        const GeoPoint(0, 0); // GeoPoint è come Firebase salva le coordinate
+    return EventoFirebase(
+      id: doc.id,
+      titolo: data['titolo'] ?? '',
+      orario: data['orario'] ?? '',
+      descrizione: data['descrizione'] ?? '',
+      luogo: data['luogo'] ?? '',
+      categoria: data['categoria'] ?? '',
+      coordinate: LatLng(geo.latitude, geo.longitude),
+      livello: data['livello'] ?? 'Amatoriale',
+      partecipantiMancanti: data['partecipantiMancanti'] ?? 1,
+      contatto: data['contatto'] ?? '',
+      creatoreId: data['creatoreId'] ?? '',
+    );
+  }
 
-  bool get isCompleto => partecipanti >= maxPartecipanti;
-
+  // 2. Trasforma l'oggetto Flutter in dati da salvare sul Database
   Map<String, dynamic> toMap() {
     return {
       'titolo': titolo,
@@ -42,30 +58,13 @@ class EventoFirebase {
       'descrizione': descrizione,
       'luogo': luogo,
       'categoria': categoria,
-      'latitudine': coordinate.latitude,
-      'longitudine': coordinate.longitude,
-      'creatorEmail': creatorEmail,
-      'creatorId': creatorId,
-      'partecipantiId': partecipantiId,
+      'coordinate': GeoPoint(coordinate.latitude, coordinate.longitude),
       'livello': livello,
-      'maxPartecipanti': maxPartecipanti,
+      'partecipantiMancanti': partecipantiMancanti,
+      'contatto': contatto,
+      'creatoreId': creatoreId,
+      'timestamp':
+          FieldValue.serverTimestamp(), // Salva l'ora esatta di creazione
     };
-  }
-
-  factory EventoFirebase.fromMap(Map<String, dynamic> map, String documentId) {
-    return EventoFirebase(
-      id: documentId,
-      titolo: map['titolo'] ?? 'Senza Titolo',
-      orario: map['orario'] ?? '',
-      descrizione: map['descrizione'] ?? '',
-      luogo: map['luogo'] ?? '',
-      categoria: map['categoria'] ?? 'Altro',
-      coordinate: LatLng(map['latitudine'] ?? 0.0, map['longitudine'] ?? 0.0),
-      creatorEmail: map['creatorEmail'] ?? 'Sconosciuto',
-      creatorId: map['creatorId'] ?? '',
-      partecipantiId: List<String>.from(map['partecipantiId'] ?? []),
-      livello: map['livello'] ?? 'Amatoriale',
-      maxPartecipanti: map['maxPartecipanti'] ?? 10,
-    );
   }
 }
