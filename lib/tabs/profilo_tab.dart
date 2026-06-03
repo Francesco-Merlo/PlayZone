@@ -8,7 +8,6 @@ import '../theme/app_theme.dart';
 import '../services/user_service.dart';
 import '../services/event_service.dart';
 import '../models/sport_event.dart';
-
 import '../widgets/dettaglio_evento.dart';
 
 class ProfiloTab extends StatefulWidget {
@@ -26,10 +25,44 @@ class _ProfiloTabState extends State<ProfiloTab> {
   final EventService _eventService = EventService();
   bool _caricamentoFoto = false;
 
-  Future<void> _cambiaFoto() async {
+  void _mostraSceltaFoto() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.secondaryColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("Cambia foto profilo", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: const Icon(Icons.camera_alt, color: AppTheme.primaryColor),
+              title: const Text("Scatta una foto", style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                _caricaFoto(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library, color: AppTheme.primaryColor),
+              title: const Text("Scegli dalla galleria", style: TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                _caricaFoto(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _caricaFoto(ImageSource sorgente) async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(
-      source: ImageSource.gallery,
+      source: sorgente,
       imageQuality: 50,
     );
 
@@ -112,7 +145,6 @@ class _ProfiloTabState extends State<ProfiloTab> {
     );
   }
 
-  // --- SEZIONE I MIEI EVENTI ---
   Widget _buildImeiEventi() {
     return StreamBuilder<List<EventoFirebase>>(
       stream: _eventService.getEventiInTempoReale(),
@@ -122,11 +154,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
         }
 
         final tuttiEventi = snapshot.data ?? [];
-
-        // Adesso filtriamo SOLO per gli eventi creati da te (creatoreId)
-        final mieiEventi = tuttiEventi.where((evento) =>
-        evento.creatoreId == widget.user!.uid
-        ).toList();
+        final mieiEventi = tuttiEventi.where((evento) => evento.creatoreId == widget.user!.uid).toList();
 
         if (mieiEventi.isEmpty) {
           return const Padding(
@@ -154,7 +182,6 @@ class _ProfiloTabState extends State<ProfiloTab> {
               ),
               child: ListTile(
                 onTap: () {
-                  // Apre il BottomSheet del tuo amico cliccando sull'evento
                   showModalBottomSheet(
                     context: context,
                     backgroundColor: AppTheme.secondaryColor,
@@ -199,6 +226,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 30),
+
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
@@ -211,13 +239,19 @@ class _ProfiloTabState extends State<ProfiloTab> {
                     child: CircleAvatar(
                       radius: 70,
                       backgroundColor: AppTheme.secondaryColor,
-                      backgroundImage: NetworkImage(profilo?.fotoProfilo ?? ''),
-                      child: _caricamentoFoto ? const CircularProgressIndicator(color: Colors.white) : null,
+                      backgroundImage: profilo?.fotoProfilo != null && profilo!.fotoProfilo!.isNotEmpty
+                          ? NetworkImage(profilo.fotoProfilo!)
+                          : null,
+                      child: _caricamentoFoto
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : (profilo?.fotoProfilo == null || profilo!.fotoProfilo!.isEmpty)
+                          ? Text(username.isNotEmpty ? username[0].toUpperCase() : '?', style: const TextStyle(fontSize: 50, color: Colors.white))
+                          : null,
                     ),
                   ),
                   CircleAvatar(
                     backgroundColor: AppTheme.primaryColor,
-                    child: IconButton(icon: const Icon(Icons.camera_alt, color: Colors.white), onPressed: _cambiaFoto),
+                    child: IconButton(icon: const Icon(Icons.camera_alt, color: Colors.white), onPressed: _mostraSceltaFoto),
                   ),
                 ],
               ),
@@ -269,7 +303,6 @@ class _ProfiloTabState extends State<ProfiloTab> {
               ),
               const SizedBox(height: 40),
 
-              // --- I MIEI EVENTI ---
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24),
                 child: Align(
@@ -282,6 +315,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
               _buildImeiEventi(),
 
               const SizedBox(height: 40),
+
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: SizedBox(

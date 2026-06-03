@@ -9,15 +9,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="fix: aggiustato un errore nella sezione Profilo e sistemanta la data e l'ora da inserire quando si crea un evento">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -156,7 +150,7 @@
       <workItem from="1780417660671" duration="128000" />
       <workItem from="1780417800794" duration="72000" />
       <workItem from="1780482546946" duration="816000" />
-      <workItem from="1780498383018" duration="1982000" />
+      <workItem from="1780498383018" duration="2906000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -222,7 +216,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780412257005</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="fix: aggiustato un errore nella sezione Profilo e sistemanta la data e l'ora da inserire quando si crea un evento">
+      <option name="closed" value="true" />
+      <created>1780500585975</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1780500585975</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -286,7 +288,8 @@
     <MESSAGE value="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;" />
     <MESSAGE value="refactor: separazione del modello EventoFirebase dal servizio&#10;Spostata la classe EventoFirebase in lib/models/sport_event.dart per una corretta separazione delle responsabilità (Separation of Concerns). Pulito event_service.dart e aggiornate le importazioni nei vari widget." />
     <MESSAGE value="feat: nuove funzionalità nella sezione del profilo &#10;Aggiunta la sezione &quot;I miei eventi&quot; dove vedere tutti gli eventi a cui l'utente sta partecipando e aggiunta la possibilità di avere un username." />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: nuove funzionalità nella sezione del profilo &#10;Aggiunta la sezione &quot;I miei eventi&quot; dove vedere tutti gli eventi a cui l'utente sta partecipando e aggiunta la possibilità di avere un username." />
+    <MESSAGE value="fix: aggiustato un errore nella sezione Profilo e sistemanta la data e l'ora da inserire quando si crea un evento" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix: aggiustato un errore nella sezione Profilo e sistemanta la data e l'ora da inserire quando si crea un evento" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
