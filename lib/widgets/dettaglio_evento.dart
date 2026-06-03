@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:share_plus/share_plus.dart'; // 📦 NUOVO IMPORT PER LA CONDIVISIONE
 import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
-import '../services/event_service.dart'; 
+import '../services/event_service.dart';
 
 class DettaglioEventoBottomSheet extends StatelessWidget {
   final EventoFirebase evento;
   final User? user;
-  final EventService _eventService = EventService(); // Inizializza il servizio
+  final EventService _eventService = EventService();
 
   DettaglioEventoBottomSheet({
     super.key,
@@ -17,7 +18,6 @@ class DettaglioEventoBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Controlla se l'utente attuale è il creatore dell'evento
     bool isCreatore = user != null && evento.creatoreId == user!.uid;
 
     return Padding(
@@ -26,14 +26,41 @@ class DettaglioEventoBottomSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            evento.titolo,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+
+          // --- RIGA DEL TITOLO CON TASTO CONDIVIDI AGGIUNTO ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  evento.titolo,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.share, color: Colors.blueAccent, size: 28),
+                onPressed: () {
+                  // Prepara il messaggio di testo da inviare
+                  final String testoCondivisione =
+                      "🔥 Ehi! C'è una partita su PlayZone:\n\n"
+                      "🏆 ${evento.titolo}\n"
+                      "📍 Dove: ${evento.luogo}\n"
+                      "🕒 Quando: ${evento.orario}\n"
+                      "👥 Mancano: ${evento.partecipantiMancanti} giocatori!\n\n"
+                      "Apri PlayZone per unirti o contatta l'organizzatore!";
+
+                  // Lancia il popup nativo del telefono per condividere!
+                  Share.share(testoCondivisione);
+                },
+              )
+            ],
           ),
+          // --------------------------------------------------
+
           const Divider(color: Colors.white24, height: 30),
 
           _rigaDettaglio(Icons.access_time, evento.orario),
@@ -56,7 +83,6 @@ class DettaglioEventoBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: 30),
 
-          // SEZIONE BOTTONI: Diversa a seconda se sei il creatore o no
           SizedBox(
             width: double.infinity,
             height: 50,
@@ -64,7 +90,6 @@ class DettaglioEventoBottomSheet extends StatelessWidget {
                 ? ElevatedButton.icon(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
               onPressed: () async {
-                // Finestra di conferma prima di eliminare
                 bool conferma = await showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
@@ -85,7 +110,7 @@ class DettaglioEventoBottomSheet extends StatelessWidget {
                 if (conferma) {
                   await _eventService.eliminaEvento(evento.id);
                   if (context.mounted) {
-                    Navigator.pop(context); // Chiude il BottomSheet
+                    Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Evento eliminato"), backgroundColor: Colors.redAccent));
                   }
                 }
