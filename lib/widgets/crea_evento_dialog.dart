@@ -38,8 +38,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
   Future<void> _pubblica() async {
     if (_titoloCtrl.text.isEmpty ||
         _contattoCtrl.text.isEmpty ||
-        _luogoCtrl.text.isEmpty)
+        _luogoCtrl.text.isEmpty) {
       return;
+    }
     setState(() => _isLoading = true);
 
     LatLng coordinateFinali;
@@ -55,12 +56,11 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
     } catch (e) {
       coordinateFinali = widget.provider.posizioneAttuale != null
           ? LatLng(
-              widget.provider.posizioneAttuale!.latitude + 0.003,
-              widget.provider.posizioneAttuale!.longitude + 0.003,
-            )
+        widget.provider.posizioneAttuale!.latitude + 0.003,
+        widget.provider.posizioneAttuale!.longitude + 0.003,
+      )
           : const LatLng(39.3, 16.2);
 
-      // Mostra un avviso che l'indirizzo non era preciso
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -80,7 +80,7 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
       descrizione: _descCtrl.text,
       luogo: _luogoCtrl.text,
       categoria: _categoriaSelezionata,
-      coordinate: coordinateFinali, // coordinate
+      coordinate: coordinateFinali,
       livello: _livelloSelezionato,
       partecipantiMancanti: int.tryParse(_mancantiCtrl.text) ?? 1,
       contatto: _contattoCtrl.text,
@@ -128,11 +128,53 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                 labelText: 'Luogo (es. Stadio)',
               ),
             ),
+
             TextField(
               controller: _orarioCtrl,
+              readOnly: true, // L'utente non può scrivere con la tastiera
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Data e Ora'),
+              decoration: const InputDecoration(
+                labelText: 'Data e Ora',
+                prefixIcon: Icon(Icons.calendar_month, color: AppTheme.primaryColor),
+              ),
+              onTap: () async {
+                // 1. Scegli la Data
+                DateTime? data = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime.now(),
+                  lastDate: DateTime(2030),
+                  builder: (context, child) => Theme(
+                    data: ThemeData.dark().copyWith(
+                      colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+                    ),
+                    child: child!,
+                  ),
+                );
+
+                if (data != null && context.mounted) {
+                  // 2. Scegli l'Ora
+                  TimeOfDay? ora = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.now(),
+                    builder: (context, child) => Theme(
+                      data: ThemeData.dark().copyWith(
+                        colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+                      ),
+                      child: child!,
+                    ),
+                  );
+
+                  // 3. Salva nel campo di testo
+                  if (ora != null) {
+                    setState(() {
+                      _orarioCtrl.text = "${data.day}/${data.month}/${data.year} - ${ora.format(context)}";
+                    });
+                  }
+                }
+              },
             ),
+
             Row(
               children: [
                 Expanded(
@@ -190,9 +232,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
         _isLoading
             ? const CircularProgressIndicator(color: AppTheme.primaryColor)
             : ElevatedButton(
-                onPressed: _pubblica,
-                child: const Text('Pubblica Ora'),
-              ),
+          onPressed: _pubblica,
+          child: const Text('Pubblica Ora'),
+        ),
       ],
     );
   }

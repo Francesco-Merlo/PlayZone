@@ -3,15 +3,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 import '../services/event_service.dart';
 import '../providers/app_provider.dart';
+import '../models/sport_event.dart';
+
 import '../tabs/mappa_tab.dart';
 import '../tabs/lista_eventi_tab.dart';
 import '../tabs/profilo_tab.dart';
 
-// Nuove importazioni dei widget estratti
 import '../widgets/dettaglio_evento.dart';
 import '../widgets/crea_evento_dialog.dart';
 
@@ -28,6 +28,7 @@ class HomePage extends StatelessWidget {
     await FirebaseAuth.instance.signOut();
   }
 
+  // Richiama il BottomSheet del tuo amico
   void _apriDettagli(BuildContext context, EventoFirebase evento) {
     showModalBottomSheet(
       context: context,
@@ -38,6 +39,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
+  // Richiama il Dialog di creazione del tuo amico
   void _apriDialogAggiungiEvento(BuildContext context, AppProvider provider) {
     showDialog(
       context: context,

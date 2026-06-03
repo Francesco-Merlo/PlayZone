@@ -10,8 +10,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -100,6 +106,14 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.24374.151" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.24374.151" />
+      </set>
+    </attachedChunks>
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="" />
@@ -138,7 +152,11 @@
       <workItem from="1780324841990" duration="575000" />
       <workItem from="1780326754093" duration="1111000" />
       <workItem from="1780327900926" duration="7837000" />
-      <workItem from="1780411281392" duration="728000" />
+      <workItem from="1780411281392" duration="1161000" />
+      <workItem from="1780417660671" duration="128000" />
+      <workItem from="1780417800794" duration="72000" />
+      <workItem from="1780482546946" duration="816000" />
+      <workItem from="1780498383018" duration="1982000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -196,7 +214,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780352861042</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="feat: nuove funzionalità nella sezione del profilo &#10;Aggiunta la sezione &quot;I miei eventi&quot; dove vedere tutti gli eventi a cui l'utente sta partecipando e aggiunta la possibilità di avere un username.">
+      <option name="closed" value="true" />
+      <created>1780412257005</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1780412257005</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -259,7 +285,8 @@
     <MESSAGE value="refactor: sfoltita la classe HomePage.dart -m &quot;Tolti i comandi &quot;Crea Evento&quot; e &quot;Dettagli Evento&quot; trasformandoli in dei widget e la classe HomePage.dart è passata da 400+ righe a 150&quot;" />
     <MESSAGE value="feat: Clustering della mappa &#10;-m &quot;Integrato il pacchetto flutter_map_marker_cluster per raggruppare gli eventi (i pallini) sulla mappa. Se ci sono 5 partite di calcetto nello stesso quartiere, si vede un singolo cerchio con scritto &quot;5&quot;, che si espanderà cliccandoci o zoomando.&quot;" />
     <MESSAGE value="refactor: separazione del modello EventoFirebase dal servizio&#10;Spostata la classe EventoFirebase in lib/models/sport_event.dart per una corretta separazione delle responsabilità (Separation of Concerns). Pulito event_service.dart e aggiornate le importazioni nei vari widget." />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: separazione del modello EventoFirebase dal servizio&#10;Spostata la classe EventoFirebase in lib/models/sport_event.dart per una corretta separazione delle responsabilità (Separation of Concerns). Pulito event_service.dart e aggiornate le importazioni nei vari widget." />
+    <MESSAGE value="feat: nuove funzionalità nella sezione del profilo &#10;Aggiunta la sezione &quot;I miei eventi&quot; dove vedere tutti gli eventi a cui l'utente sta partecipando e aggiunta la possibilità di avere un username." />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: nuove funzionalità nella sezione del profilo &#10;Aggiunta la sezione &quot;I miei eventi&quot; dove vedere tutti gli eventi a cui l'utente sta partecipando e aggiunta la possibilità di avere un username." />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

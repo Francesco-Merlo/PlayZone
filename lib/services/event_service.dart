@@ -21,4 +21,9 @@ class EventService {
   Future<void> creaEvento(EventoFirebase evento) async {
     await _db.collection('eventi').add(evento.toMap());
   }
+
+  // Elimina un evento dal database
+  Future<void> eliminaEvento(String idEvento) async {
+    await _db.collection('eventi').doc(idEvento).delete();
+  }
 }
