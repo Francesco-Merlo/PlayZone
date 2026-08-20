@@ -1,28 +1,27 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:latlong2/latlong.dart';
-import '../models/sport_event.dart';
-import '../services/event_service.dart';
-import '../providers/app_provider.dart';
-import '../theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
-import '../models/sport_category.dart';
+import 'package:latlong2/latlong.dart';
 
-class CreaEventoDialog extends StatefulWidget {
-  final AppProvider provider;
+import '../models/sport_category.dart';
+import '../models/sport_event.dart';
+import '../providers/app_provider.dart';
+import '../services/event_service.dart';
+import '../theme/app_theme.dart';
+
+class CreaEventoDialog extends ConsumerStatefulWidget {
   final User? user;
 
-  const CreaEventoDialog({
-    super.key,
-    required this.provider,
-    required this.user,
-  });
+  const CreaEventoDialog({super.key, required this.user});
 
   @override
-  State<CreaEventoDialog> createState() => _CreaEventoDialogState();
+  ConsumerState<CreaEventoDialog> createState() {
+    return _CreaEventoDialogState();
+  }
 }
 
-class _CreaEventoDialogState extends State<CreaEventoDialog> {
+class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
   final _titoloCtrl = TextEditingController();
   final _orarioCtrl = TextEditingController();
   final _luogoCtrl = TextEditingController();
@@ -36,29 +35,47 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
 
   final EventService _eventService = EventService();
 
+  @override
+  void dispose() {
+    // I controller vengono eliminati quando il dialogo viene chiuso.
+    _titoloCtrl.dispose();
+    _orarioCtrl.dispose();
+    _luogoCtrl.dispose();
+    _descCtrl.dispose();
+    _mancantiCtrl.dispose();
+    _contattoCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _pubblica() async {
-    if (_titoloCtrl.text.isEmpty ||
-        _contattoCtrl.text.isEmpty ||
-        _luogoCtrl.text.isEmpty) {
+    if (_titoloCtrl.text.trim().isEmpty ||
+        _contattoCtrl.text.trim().isEmpty ||
+        _luogoCtrl.text.trim().isEmpty) {
       return;
     }
+
     setState(() => _isLoading = true);
 
     LatLng coordinateFinali;
 
     try {
-      List<geocoding.Location> locations = await geocoding.locationFromAddress(
-        _luogoCtrl.text,
+      final locations = await geocoding.locationFromAddress(
+        _luogoCtrl.text.trim(),
       );
+
       coordinateFinali = LatLng(
         locations.first.latitude,
         locations.first.longitude,
       );
-    } catch (e) {
-      coordinateFinali = widget.provider.posizioneAttuale != null
+    } catch (_) {
+      // Con read prendiamo la posizione corrente senza ascoltare
+      // continuamente i cambiamenti del provider.
+      final posizioneAttuale = ref.read(appProvider).posizioneAttuale;
+
+      coordinateFinali = posizioneAttuale != null
           ? LatLng(
-              widget.provider.posizioneAttuale!.latitude + 0.003,
-              widget.provider.posizioneAttuale!.longitude + 0.003,
+              posizioneAttuale.latitude + 0.003,
+              posizioneAttuale.longitude + 0.003,
             )
           : const LatLng(39.3, 16.2);
 
@@ -67,7 +84,7 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
           const SnackBar(
             backgroundColor: Colors.orange,
             content: Text(
-              "Indirizzo non trovato, usata posizione approssimativa.",
+              'Indirizzo non trovato, usata posizione approssimativa.',
             ),
           ),
         );
@@ -76,29 +93,76 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
 
     final nuovoEvento = Evento(
       id: '',
-      titolo: _titoloCtrl.text,
+      titolo: _titoloCtrl.text.trim(),
       orario: _orarioCtrl.text,
-      descrizione: _descCtrl.text,
-      luogo: _luogoCtrl.text,
+      descrizione: _descCtrl.text.trim(),
+      luogo: _luogoCtrl.text.trim(),
       categoria: _categoriaSelezionata,
       coordinate: coordinateFinali,
       livello: _livelloSelezionato,
       partecipantiMancanti: int.tryParse(_mancantiCtrl.text) ?? 1,
-      contatto: _contattoCtrl.text,
+      contatto: _contattoCtrl.text.trim(),
       creatoreId: widget.user?.uid ?? 'Anonimo',
     );
 
     await _eventService.creaEvento(nuovoEvento);
 
     if (mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+
+      messenger.showSnackBar(
         const SnackBar(
           backgroundColor: Colors.green,
-          content: Text("Annuncio pubblicato nel Database!"),
+          content: Text('Annuncio pubblicato nel Database!'),
         ),
       );
     }
+  }
+
+  Future<void> _selezionaDataEOra() async {
+    final data = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2030),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (data == null || !context.mounted) {
+      return;
+    }
+
+    final ora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (ora == null || !context.mounted) {
+      return;
+    }
+
+    setState(() {
+      _orarioCtrl.text =
+          '${data.day}/${data.month}/${data.year} - '
+          '${ora.format(context)}';
+    });
   }
 
   @override
@@ -129,10 +193,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                 labelText: 'Luogo (es. Stadio)',
               ),
             ),
-
             TextField(
               controller: _orarioCtrl,
-              readOnly: true, // L'utente non può scrivere con la tastiera
+              readOnly: true,
               style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 labelText: 'Data e Ora',
@@ -141,49 +204,8 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                   color: AppTheme.primaryColor,
                 ),
               ),
-              onTap: () async {
-                // 1. Scegli la Data
-                DateTime? data = await showDatePicker(
-                  context: context,
-                  initialDate: DateTime.now(),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2030),
-                  builder: (context, child) => Theme(
-                    data: ThemeData.dark().copyWith(
-                      colorScheme: const ColorScheme.dark(
-                        primary: AppTheme.primaryColor,
-                      ),
-                    ),
-                    child: child!,
-                  ),
-                );
-
-                if (data != null && context.mounted) {
-                  // 2. Scegli l'Ora
-                  TimeOfDay? ora = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.now(),
-                    builder: (context, child) => Theme(
-                      data: ThemeData.dark().copyWith(
-                        colorScheme: const ColorScheme.dark(
-                          primary: AppTheme.primaryColor,
-                        ),
-                      ),
-                      child: child!,
-                    ),
-                  );
-
-                  // 3. Salva nel campo di testo
-                  if (ora != null) {
-                    setState(() {
-                      _orarioCtrl.text =
-                          "${data.day}/${data.month}/${data.year} - ${ora.format(context)}";
-                    });
-                  }
-                }
-              },
+              onTap: _selezionaDataEOra,
             ),
-
             Row(
               children: [
                 Expanded(
@@ -191,10 +213,21 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                     dropdownColor: Colors.black,
                     initialValue: _livelloSelezionato,
                     style: const TextStyle(color: Colors.white),
-                    items: ['Principiante', 'Amatoriale', 'Competitivo']
-                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                        .toList(),
-                    onChanged: (v) => setState(() => _livelloSelezionato = v!),
+                    items: ['Principiante', 'Amatoriale', 'Competitivo'].map((
+                      livello,
+                    ) {
+                      return DropdownMenuItem(
+                        value: livello,
+                        child: Text(livello),
+                      );
+                    }).toList(),
+                    onChanged: (livello) {
+                      if (livello != null) {
+                        setState(() {
+                          _livelloSelezionato = livello;
+                        });
+                      }
+                    },
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -219,17 +252,17 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
               dropdownColor: Colors.black,
               initialValue: _categoriaSelezionata,
               style: const TextStyle(color: Colors.white),
-              items: CategoriaSport.selezionabili
-                  .map(
-                    (categoria) => DropdownMenuItem(
-                      value: categoria,
-                      child: Text(categoria.nome),
-                    ),
-                  )
-                  .toList(),
+              items: CategoriaSport.selezionabili.map((categoria) {
+                return DropdownMenuItem(
+                  value: categoria,
+                  child: Text(categoria.nome),
+                );
+              }).toList(),
               onChanged: (categoria) {
                 if (categoria != null) {
-                  setState(() => _categoriaSelezionata = categoria);
+                  setState(() {
+                    _categoriaSelezionata = categoria;
+                  });
                 }
               },
             ),

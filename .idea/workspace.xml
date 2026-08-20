@@ -9,23 +9,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="feat: aggiunta la possibilità di condividere un evento">
-      <change afterPath="$PROJECT_DIR$/lib/models/sport_category.dart" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart">
       <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/models/sport_event.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_event.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/providers/app_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/app_provider.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/authPage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/authPage.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/theme/app_theme.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/theme/app_theme.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/widgets/firebase_auth.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/firebase_auth.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,6 +58,65 @@
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0220851553944674" />
+      <entry key="MS500" value="1.883312850458454" />
+      <entry key="S2" value="5.858857372719767" />
+      <entry key="S5" value="10.596385565064411" />
+      <entry key="S10" value="14.055011891398456" />
+      <entry key="S30" value="17.616820437480072" />
+      <entry key="S60" value="18.8421054489722" />
+      <entry key="M2" value="21.113763468708893" />
+      <entry key="M5" value="31.998134033024186" />
+      <entry key="M10" value="44.686970534271424" />
+      <entry key="M15" value="51.546310847057356" />
+      <entry key="M30" value="60.43481398790549" />
+      <entry key="H1" value="65.83461590114469" />
+      <entry key="H2" value="68.81479060329383" />
+      <entry key="H4" value="70.38085815583555" />
+      <entry key="D1" value="71.72637753241405" />
+      <entry key="W1" value="71.96081780068656" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.5074905351384156E-87" />
+      <entry key="S5" value="2.2892631679951047E-35" />
+      <entry key="S10" value="4.784624507770043E-18" />
+      <entry key="S30" value="1.6854100878063263E-6" />
+      <entry key="S60" value="0.001316749458829032" />
+      <entry key="M2" value="0.040347709526126506" />
+      <entry key="M5" value="0.3779191354910992" />
+      <entry key="M10" value="0.8509994728877662" />
+      <entry key="M15" value="1.1258791172280262" />
+      <entry key="M30" value="1.4968605870652716" />
+      <entry key="H1" value="1.7291577437124177" />
+      <entry key="H2" value="1.8593642030043829" />
+      <entry key="H4" value="1.9283251527599985" />
+      <entry key="D1" value="1.9878610200868043" />
+      <entry key="W1" value="1.9982610666061038" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9939861231724327" />
+      <entry key="MS500" value="1.869664475545956" />
+      <entry key="S2" value="5.846655955555432" />
+      <entry key="S5" value="10.588126744352333" />
+      <entry key="S10" value="14.049746437146393" />
+      <entry key="S30" value="17.61468751814767" />
+      <entry key="S60" value="18.841788043478306" />
+      <entry key="M2" value="21.14410327172979" />
+      <entry key="M5" value="32.33328201294699" />
+      <entry key="M10" value="45.48862278840402" />
+      <entry key="M15" value="52.6285734005172" />
+      <entry key="M30" value="61.90271893808435" />
+      <entry key="H1" value="67.54708262499068" />
+      <entry key="H2" value="70.665192976848" />
+      <entry key="H4" value="72.30453974051467" />
+      <entry key="D1" value="73.7134412712954" />
+      <entry key="W1" value="73.95896438787798" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -184,7 +235,7 @@
       <workItem from="1782483229142" duration="273000" />
       <workItem from="1782641737182" duration="82000" />
       <workItem from="1782997156813" duration="14000" />
-      <workItem from="1787157853940" duration="6070000" />
+      <workItem from="1787157853940" duration="8709000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -274,7 +325,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780502456460</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart">
+      <option name="closed" value="true" />
+      <created>1787236811426</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1787236811426</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -341,7 +400,8 @@
     <MESSAGE value="fix: aggiustato un errore nella sezione Profilo e sistemanta la data e l'ora da inserire quando si crea un evento" />
     <MESSAGE value="refactor: migliorie nella sezione Profilo per le fotoProfilo" />
     <MESSAGE value="feat: aggiunta la possibilità di condividere un evento" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: aggiunta la possibilità di condividere un evento" />
+    <MESSAGE value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

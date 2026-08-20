@@ -1,48 +1,87 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+
 import '../models/sport_category.dart';
 
-class AppProvider extends ChangeNotifier {
-  //Variabili di Stato
-  int indiceSelezionato = 0;
-  Position? posizioneAttuale;
-  bool caricamentoPosizione = true;
-  CategoriaSport filtroCategoria = CategoriaSport.tutti;
+// Contiene tutti i dati globali utilizzati nelle schermate dell'app.
+// I campi sono final perché con Riverpod lo stato non viene modificato
+// direttamente: ogni cambiamento produce una nuova copia di AppState.
+class AppState {
+  final int indiceSelezionato;
+  final Position? posizioneAttuale;
+  final bool caricamentoPosizione;
+  final CategoriaSport filtroCategoria;
 
-  // Quando il provider nasce, cerca subito il GPS
-  AppProvider() {
-    determinaPosizione();
+  const AppState({
+    this.indiceSelezionato = 0,
+    this.posizioneAttuale,
+    this.caricamentoPosizione = true,
+    this.filtroCategoria = CategoriaSport.tutti,
+  });
+
+  // Crea un nuovo stato modificando solo i valori passati.
+  // Gli altri mantengono il valore che avevano in precedenza.
+  AppState copyWith({
+    int? indiceSelezionato,
+    Position? posizioneAttuale,
+    bool? caricamentoPosizione,
+    CategoriaSport? filtroCategoria,
+  }) {
+    return AppState(
+      indiceSelezionato: indiceSelezionato ?? this.indiceSelezionato,
+      posizioneAttuale: posizioneAttuale ?? this.posizioneAttuale,
+      caricamentoPosizione: caricamentoPosizione ?? this.caricamentoPosizione,
+      filtroCategoria: filtroCategoria ?? this.filtroCategoria,
+    );
+  }
+}
+
+// Il Notifier contiene le operazioni che possono modificare AppState.
+// Quando assegniamo un nuovo valore a "state", Riverpod aggiorna
+// automaticamente i widget che stanno ascoltando appProvider.
+class AppNotifier extends Notifier<AppState> {
+  @override
+  AppState build() {
+    // Avviamo la ricerca della posizione dopo la creazione dello stato iniziale.
+    Future.microtask(determinaPosizione);
+
+    return const AppState();
   }
 
-  //Funzioni per modificare lo stato: chiamano notifyListeners per aggiornare l'UI
   void cambiaIndice(int nuovoIndice) {
-    indiceSelezionato = nuovoIndice;
-    notifyListeners(); // <-- La vera magia: dice all'app "Ehi, ridisegnati!"
+    state = state.copyWith(indiceSelezionato: nuovoIndice);
   }
 
   void cambiaFiltro(CategoriaSport nuovaCategoria) {
-    filtroCategoria = nuovaCategoria;
-    notifyListeners();
+    state = state.copyWith(filtroCategoria: nuovaCategoria);
   }
 
-  // Logica complessa spostata via dalla Home
   Future<void> determinaPosizione() async {
-    try {
-      bool servizioAbilitato = await Geolocator.isLocationServiceEnabled();
-      if (!servizioAbilitato) throw Exception("GPS disattivato");
+    Position posizione;
 
-      LocationPermission permesso = await Geolocator.checkPermission();
+    try {
+      final servizioAbilitato = await Geolocator.isLocationServiceEnabled();
+
+      if (!servizioAbilitato) {
+        throw Exception('GPS disattivato');
+      }
+
+      var permesso = await Geolocator.checkPermission();
+
       if (permesso == LocationPermission.denied) {
         permesso = await Geolocator.requestPermission();
-        if (permesso == LocationPermission.denied)
-          throw Exception("Permessi negati");
       }
-      if (permesso == LocationPermission.deniedForever)
-        throw Exception("Permessi negati");
 
-      posizioneAttuale = await Geolocator.getCurrentPosition();
-    } catch (e) {
-      posizioneAttuale = Position(
+      if (permesso == LocationPermission.denied ||
+          permesso == LocationPermission.deniedForever) {
+        throw Exception('Permessi di posizione negati');
+      }
+
+      posizione = await Geolocator.getCurrentPosition();
+    } catch (_) {
+      // Se il GPS non è disponibile usiamo Roma come posizione predefinita,
+      // così l'app può continuare a funzionare e mostrare la mappa.
+      posizione = Position(
         longitude: 12.4964,
         latitude: 41.9028,
         timestamp: DateTime.now(),
@@ -54,9 +93,16 @@ class AppProvider extends ChangeNotifier {
         altitudeAccuracy: 0,
         headingAccuracy: 0,
       );
-    } finally {
-      caricamentoPosizione = false;
-      notifyListeners();
     }
+
+    state = state.copyWith(
+      posizioneAttuale: posizione,
+      caricamentoPosizione: false,
+    );
   }
 }
+
+// Questo è il punto di accesso allo stato dalle schermate:
+// ref.watch(appProvider) ascolta i cambiamenti;
+// ref.read(appProvider.notifier) richiama i metodi di AppNotifier.
+final appProvider = NotifierProvider<AppNotifier, AppState>(AppNotifier.new);

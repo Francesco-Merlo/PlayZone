@@ -1,36 +1,33 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
-
-import '../theme/app_theme.dart';
-import '../services/event_service.dart';
-import '../providers/app_provider.dart';
-import '../models/sport_event.dart';
-
-import '../tabs/mappa_tab.dart';
-import '../tabs/lista_eventi_tab.dart';
-import '../tabs/profilo_tab.dart';
-
-import '../widgets/dettaglio_evento.dart';
-import '../widgets/crea_evento_dialog.dart';
 
 import '../models/sport_category.dart';
+import '../models/sport_event.dart';
+import '../providers/app_provider.dart';
+import '../services/event_service.dart';
+import '../tabs/lista_eventi_tab.dart';
+import '../tabs/mappa_tab.dart';
+import '../tabs/profilo_tab.dart';
+import '../theme/app_theme.dart';
+import '../widgets/crea_evento_dialog.dart';
+import '../widgets/dettaglio_evento.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   HomePage({super.key});
 
   final user = FirebaseAuth.instance.currentUser;
   final EventService _eventService = EventService();
-  final double _raggioAzioneMetri = 30000;
 
+  // Gli eventi oltre i 30 km non vengono mostrati.
+  final double _raggioAzioneMetri = 30000;
   final List<CategoriaSport> _categorieFiltro = CategoriaSport.values;
 
   Future<void> _esci() async {
     await FirebaseAuth.instance.signOut();
   }
 
-  // Richiama il BottomSheet del tuo amico
   void _apriDettagli(BuildContext context, Evento evento) {
     showModalBottomSheet(
       context: context,
@@ -39,20 +36,22 @@ class HomePage extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
-      builder: (context) =>
-          DettaglioEventoBottomSheet(evento: evento, user: user),
+      builder: (context) {
+        return DettaglioEventoBottomSheet(evento: evento, user: user);
+      },
     );
   }
 
-  // Richiama il Dialog di creazione del tuo amico
-  void _apriDialogAggiungiEvento(BuildContext context, AppProvider provider) {
+  void _apriDialogAggiungiEvento(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => CreaEventoDialog(provider: provider, user: user),
+      builder: (context) {
+        return CreaEventoDialog(user: user);
+      },
     );
   }
 
-  Widget _buildBarraFiltri(BuildContext context, AppProvider provider) {
+  Widget _buildBarraFiltri(WidgetRef ref, AppState stato) {
     return Container(
       height: 50,
       margin: const EdgeInsets.only(top: 8, bottom: 8),
@@ -62,7 +61,7 @@ class HomePage extends StatelessWidget {
         itemCount: _categorieFiltro.length,
         itemBuilder: (context, index) {
           final categoria = _categorieFiltro[index];
-          final isSelected = categoria == provider.filtroCategoria;
+          final isSelected = categoria == stato.filtroCategoria;
 
           return Padding(
             padding: const EdgeInsets.only(right: 10),
@@ -83,8 +82,10 @@ class HomePage extends StatelessWidget {
                 side: const BorderSide(color: Colors.transparent),
               ),
               onSelected: (selected) {
-                if (selected)
-                  context.read<AppProvider>().cambiaFiltro(categoria);
+                if (selected) {
+                  // read richiama il metodo senza mettere il widget in ascolto.
+                  ref.read(appProvider.notifier).cambiaFiltro(categoria);
+                }
               },
             ),
           );
@@ -94,8 +95,9 @@ class HomePage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    // watch ricostruisce la schermata quando AppState cambia.
+    final stato = ref.watch(appProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.secondaryColor,
@@ -111,62 +113,71 @@ class HomePage extends StatelessWidget {
           ),
         ),
         actions: [
-          if (provider.indiceSelezionato == 2)
+          if (stato.indiceSelezionato == 2)
             IconButton(
               onPressed: _esci,
               icon: const Icon(Icons.logout, color: Colors.redAccent),
             ),
         ],
       ),
-
-      body: provider.caricamentoPosizione
+      body: stato.caricamentoPosizione
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primaryColor),
             )
           : StreamBuilder<List<Evento>>(
               stream: _eventService.getEventiInTempoReale(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting)
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
                     child: CircularProgressIndicator(
                       color: AppTheme.primaryColor,
                     ),
                   );
+                }
 
                 final tuttiEventi = snapshot.data ?? [];
+                final posizione = stato.posizioneAttuale;
 
-                List<Evento> eventiFiltrati = tuttiEventi.where((evento) {
-                  bool isVicino = true;
-                  if (provider.posizioneAttuale != null) {
-                    double distanza = Geolocator.distanceBetween(
-                      provider.posizioneAttuale!.latitude,
-                      provider.posizioneAttuale!.longitude,
+                // Manteniamo solo gli eventi vicini e appartenenti
+                // alla categoria scelta dall'utente.
+                final eventiFiltrati = tuttiEventi.where((evento) {
+                  var isVicino = true;
+
+                  if (posizione != null) {
+                    final distanza = Geolocator.distanceBetween(
+                      posizione.latitude,
+                      posizione.longitude,
                       evento.coordinate.latitude,
                       evento.coordinate.longitude,
                     );
+
                     isVicino = distanza <= _raggioAzioneMetri;
                   }
-                  return isVicino &&
-                      (provider.filtroCategoria == CategoriaSport.tutti ||
-                          evento.categoria == provider.filtroCategoria);
+
+                  final categoriaCorrisponde =
+                      stato.filtroCategoria == CategoriaSport.tutti ||
+                      evento.categoria == stato.filtroCategoria;
+
+                  return isVicino && categoriaCorrisponde;
                 }).toList();
 
                 return Column(
                   children: [
-                    if (provider.indiceSelezionato < 2)
-                      _buildBarraFiltri(context, provider),
+                    if (stato.indiceSelezionato < 2)
+                      _buildBarraFiltri(ref, stato),
                     Expanded(
                       child: IndexedStack(
-                        index: provider.indiceSelezionato,
+                        index: stato.indiceSelezionato,
                         children: [
                           MappaTab(
-                            posizioneAttuale: provider.posizioneAttuale,
+                            posizioneAttuale: stato.posizioneAttuale,
                             eventi: eventiFiltrati,
                           ),
                           ListaEventiTab(
                             eventi: eventiFiltrati,
-                            onTapEvento: (evento) =>
-                                _apriDettagli(context, evento),
+                            onTapEvento: (evento) {
+                              _apriDettagli(context, evento);
+                            },
                           ),
                           ProfiloTab(user: user, onLogout: _esci),
                         ],
@@ -176,14 +187,15 @@ class HomePage extends StatelessWidget {
                 );
               },
             ),
-
-      floatingActionButton: (provider.indiceSelezionato < 2)
+      floatingActionButton: stato.indiceSelezionato < 2
           ? FloatingActionButton.extended(
-              onPressed: () => _apriDialogAggiungiEvento(context, provider),
+              onPressed: () {
+                _apriDialogAggiungiEvento(context);
+              },
               backgroundColor: AppTheme.primaryColor,
               icon: const Icon(Icons.add, color: Colors.white),
               label: const Text(
-                "CREA",
+                'CREA',
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -191,14 +203,15 @@ class HomePage extends StatelessWidget {
               ),
             )
           : null,
-
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: Colors.black,
         selectedItemColor: AppTheme.primaryColor,
         unselectedItemColor: Colors.grey.shade700,
-        currentIndex: provider.indiceSelezionato,
+        currentIndex: stato.indiceSelezionato,
         type: BottomNavigationBarType.fixed,
-        onTap: (index) => context.read<AppProvider>().cambiaIndice(index),
+        onTap: (index) {
+          ref.read(appProvider.notifier).cambiaIndice(index);
+        },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.map_rounded),
