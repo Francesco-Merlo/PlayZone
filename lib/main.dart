@@ -10,14 +10,14 @@ import 'providers/app_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp( MultiProvider(
-    providers: [
-      ChangeNotifierProvider(create: (context) => AppProvider()),
-    ],
-    child: const MyApp(),
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (context) => AppProvider())],
+      child: const MyApp(),
     ),
   );
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 

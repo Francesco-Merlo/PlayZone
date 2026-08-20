@@ -1,47 +1,15 @@
 import 'package:flutter/material.dart';
 import '../models/sport_event.dart';
-import '../services/event_service.dart';
-import '../theme/app_theme.dart';
 
 class ListaEventiTab extends StatelessWidget {
-  final List<EventoFirebase> eventi;
-  final Function(EventoFirebase) onTapEvento;
+  final List<Evento> eventi;
+  final Function(Evento) onTapEvento;
 
   const ListaEventiTab({
     super.key,
     required this.eventi,
     required this.onTapEvento,
   });
-
-  IconData _getIconaCategoria(String categoria) {
-    switch (categoria) {
-      case 'Videogiochi':
-        return Icons.sports_esports;
-      case 'Calcio':
-        return Icons.sports_soccer;
-      case 'Tennis':
-        return Icons.sports_tennis;
-      case 'Giochi da Tavolo':
-        return Icons.casino;
-      default:
-        return Icons.location_on;
-    }
-  }
-
-  Color _getColoreCategoria(String categoria) {
-    switch (categoria) {
-      case 'Videogiochi':
-        return Colors.deepPurpleAccent;
-      case 'Calcio':
-        return Colors.greenAccent;
-      case 'Tennis':
-        return Colors.yellowAccent;
-      case 'Giochi da Tavolo':
-        return Colors.orangeAccent;
-      default:
-        return Colors.redAccent;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,14 +29,12 @@ class ListaEventiTab extends StatelessWidget {
       itemCount: eventi.length,
       itemBuilder: (context, index) {
         final e = eventi[index];
+        final categoria = e.categoria;
         return Card(
           color: Colors.white.withOpacity(0.05),
           margin: const EdgeInsets.only(bottom: 15),
           child: ListTile(
-            leading: Icon(
-              _getIconaCategoria(e.categoria),
-              color: _getColoreCategoria(e.categoria),
-            ),
+            leading: Icon(categoria.icona, color: categoria.colore),
             title: Text(
               e.titolo,
               style: const TextStyle(

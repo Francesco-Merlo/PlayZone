@@ -10,7 +10,8 @@ class AppTheme {
   static ThemeData get gamingTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark, // questo serve per impostare i testi bianchi di default 
+      brightness: Brightness
+          .dark, // questo serve per impostare i testi bianchi di default
       colorScheme: const ColorScheme.dark(
         primary: primaryColor,
         surface: secondaryColor,

@@ -5,20 +5,19 @@ class EventService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   // Ascolta gli eventi in tempo reale! Se qualcuno crea un evento, appare subito sulla tua mappa.
-  Stream<List<EventoFirebase>> getEventiInTempoReale() {
+  Stream<List<Evento>> getEventiInTempoReale() {
     return _db
         .collection('eventi')
         .orderBy('timestamp', descending: true)
         .snapshots()
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => EventoFirebase.fromFirestore(doc))
-              .toList(),
+          (snapshot) =>
+              snapshot.docs.map((doc) => Evento.fromFirestore(doc)).toList(),
         );
   }
 
   // Carica un nuovo evento nel database
-  Future<void> creaEvento(EventoFirebase evento) async {
+  Future<void> creaEvento(Evento evento) async {
     await _db.collection('eventi').add(evento.toMap());
   }
 

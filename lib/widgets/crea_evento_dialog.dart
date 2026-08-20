@@ -6,6 +6,7 @@ import '../services/event_service.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
+import '../models/sport_category.dart';
 
 class CreaEventoDialog extends StatefulWidget {
   final AppProvider provider;
@@ -29,7 +30,7 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
   final _mancantiCtrl = TextEditingController();
   final _contattoCtrl = TextEditingController();
 
-  String _categoriaSelezionata = 'Calcio';
+  CategoriaSport _categoriaSelezionata = CategoriaSport.calcio;
   String _livelloSelezionato = 'Amatoriale';
   bool _isLoading = false;
 
@@ -56,9 +57,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
     } catch (e) {
       coordinateFinali = widget.provider.posizioneAttuale != null
           ? LatLng(
-        widget.provider.posizioneAttuale!.latitude + 0.003,
-        widget.provider.posizioneAttuale!.longitude + 0.003,
-      )
+              widget.provider.posizioneAttuale!.latitude + 0.003,
+              widget.provider.posizioneAttuale!.longitude + 0.003,
+            )
           : const LatLng(39.3, 16.2);
 
       if (mounted) {
@@ -73,7 +74,7 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
       }
     }
 
-    final nuovoEvento = EventoFirebase(
+    final nuovoEvento = Evento(
       id: '',
       titolo: _titoloCtrl.text,
       orario: _orarioCtrl.text,
@@ -135,7 +136,10 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
               style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 labelText: 'Data e Ora',
-                prefixIcon: Icon(Icons.calendar_month, color: AppTheme.primaryColor),
+                prefixIcon: Icon(
+                  Icons.calendar_month,
+                  color: AppTheme.primaryColor,
+                ),
               ),
               onTap: () async {
                 // 1. Scegli la Data
@@ -146,7 +150,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                   lastDate: DateTime(2030),
                   builder: (context, child) => Theme(
                     data: ThemeData.dark().copyWith(
-                      colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+                      colorScheme: const ColorScheme.dark(
+                        primary: AppTheme.primaryColor,
+                      ),
                     ),
                     child: child!,
                   ),
@@ -159,7 +165,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                     initialTime: TimeOfDay.now(),
                     builder: (context, child) => Theme(
                       data: ThemeData.dark().copyWith(
-                        colorScheme: const ColorScheme.dark(primary: AppTheme.primaryColor),
+                        colorScheme: const ColorScheme.dark(
+                          primary: AppTheme.primaryColor,
+                        ),
                       ),
                       child: child!,
                     ),
@@ -168,7 +176,8 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                   // 3. Salva nel campo di testo
                   if (ora != null) {
                     setState(() {
-                      _orarioCtrl.text = "${data.day}/${data.month}/${data.year} - ${ora.format(context)}";
+                      _orarioCtrl.text =
+                          "${data.day}/${data.month}/${data.year} - ${ora.format(context)}";
                     });
                   }
                 }
@@ -180,7 +189,7 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     dropdownColor: Colors.black,
-                    value: _livelloSelezionato,
+                    initialValue: _livelloSelezionato,
                     style: const TextStyle(color: Colors.white),
                     items: ['Principiante', 'Amatoriale', 'Competitivo']
                         .map((e) => DropdownMenuItem(value: e, child: Text(e)))
@@ -206,20 +215,23 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
                 labelText: 'Contatto (IG / WA)',
               ),
             ),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<CategoriaSport>(
               dropdownColor: Colors.black,
-              value: _categoriaSelezionata,
+              initialValue: _categoriaSelezionata,
               style: const TextStyle(color: Colors.white),
-              items: [
-                'Calcio',
-                'Tennis',
-                'Padel',
-                'Basket',
-                'Pallavolo',
-                'Videogiochi',
-                'Altro',
-              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (v) => setState(() => _categoriaSelezionata = v!),
+              items: CategoriaSport.selezionabili
+                  .map(
+                    (categoria) => DropdownMenuItem(
+                      value: categoria,
+                      child: Text(categoria.nome),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (categoria) {
+                if (categoria != null) {
+                  setState(() => _categoriaSelezionata = categoria);
+                }
+              },
             ),
           ],
         ),
@@ -232,9 +244,9 @@ class _CreaEventoDialogState extends State<CreaEventoDialog> {
         _isLoading
             ? const CircularProgressIndicator(color: AppTheme.primaryColor)
             : ElevatedButton(
-          onPressed: _pubblica,
-          child: const Text('Pubblica Ora'),
-        ),
+                onPressed: _pubblica,
+                child: const Text('Pubblica Ora'),
+              ),
       ],
     );
   }
