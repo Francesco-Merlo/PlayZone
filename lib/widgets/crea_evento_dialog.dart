@@ -137,7 +137,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       },
     );
 
-    if (data == null || !context.mounted) {
+    if (data == null || !mounted) {
       return;
     }
 
@@ -154,7 +154,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       },
     );
 
-    if (ora == null || !context.mounted) {
+    if (ora == null || !mounted) {
       return;
     }
 

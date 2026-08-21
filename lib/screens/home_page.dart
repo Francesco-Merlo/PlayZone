@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../models/sport_category.dart';
 import '../models/sport_event.dart';
 import '../providers/app_provider.dart';
@@ -15,17 +16,40 @@ import '../widgets/crea_evento_dialog.dart';
 import '../widgets/dettaglio_evento.dart';
 
 class HomePage extends ConsumerWidget {
-  HomePage({super.key});
+  // La callback arriva da MyApp, che conserva la lingua scelta.
+  final ValueChanged<Locale> onLocaleChanged;
+
+  HomePage({super.key, required this.onLocaleChanged});
 
   final user = FirebaseAuth.instance.currentUser;
   final EventService _eventService = EventService();
 
-  // Gli eventi oltre i 30 km non vengono mostrati.
+  // Gli eventi oltre i 30 km non vengono mostrati nella mappa e nella lista.
   final double _raggioAzioneMetri = 30000;
   final List<CategoriaSport> _categorieFiltro = CategoriaSport.values;
 
   Future<void> _esci() async {
     await FirebaseAuth.instance.signOut();
+  }
+
+  PopupMenuItem<Locale> _buildLanguageItem({
+    required Locale locale,
+    required Locale selectedLocale,
+    required String label,
+  }) {
+    // La spunta permette di riconoscere subito la lingua attiva.
+    final isSelected = selectedLocale.languageCode == locale.languageCode;
+
+    return PopupMenuItem(
+      value: locale,
+      child: Row(
+        children: [
+          Icon(isSelected ? Icons.check : Icons.language, size: 18),
+          const SizedBox(width: 12),
+          Text(label),
+        ],
+      ),
+    );
   }
 
   void _apriDettagli(BuildContext context, Evento evento) {
@@ -99,20 +123,58 @@ class HomePage extends ConsumerWidget {
     // watch ricostruisce la schermata quando AppState cambia.
     final stato = ref.watch(appProvider);
 
+    // Tengo traduzioni e lingua corrente in due variabili per non ripetere
+    // le stesse chiamate nella costruzione del menu.
+    final l10n = AppLocalizations.of(context);
+    final selectedLocale = Localizations.localeOf(context);
+
     return Scaffold(
       backgroundColor: AppTheme.secondaryColor,
       appBar: AppBar(
         backgroundColor: AppTheme.secondaryColor,
         elevation: 0,
-        title: const Text(
-          'PlayZone',
-          style: TextStyle(
+        title: Text(
+          l10n.appTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
             letterSpacing: 1.5,
           ),
         ),
         actions: [
+          // Il menu cambia la lingua senza dover riavviare l'app.
+          PopupMenuButton<Locale>(
+            tooltip: l10n.languageTooltip,
+            icon: const Icon(Icons.translate),
+            onSelected: onLocaleChanged,
+            itemBuilder: (context) => [
+              _buildLanguageItem(
+                locale: const Locale('it'),
+                selectedLocale: selectedLocale,
+                label: l10n.languageItalian,
+              ),
+              _buildLanguageItem(
+                locale: const Locale('en'),
+                selectedLocale: selectedLocale,
+                label: l10n.languageEnglish,
+              ),
+              _buildLanguageItem(
+                locale: const Locale('es'),
+                selectedLocale: selectedLocale,
+                label: l10n.languageSpanish,
+              ),
+              _buildLanguageItem(
+                locale: const Locale('fr'),
+                selectedLocale: selectedLocale,
+                label: l10n.languageFrench,
+              ),
+              _buildLanguageItem(
+                locale: const Locale('de'),
+                selectedLocale: selectedLocale,
+                label: l10n.languageGerman,
+              ),
+            ],
+          ),
           if (stato.indiceSelezionato == 2)
             IconButton(
               onPressed: _esci,
@@ -194,9 +256,9 @@ class HomePage extends ConsumerWidget {
               },
               backgroundColor: AppTheme.primaryColor,
               icon: const Icon(Icons.add, color: Colors.white),
-              label: const Text(
-                'CREA',
-                style: TextStyle(
+              label: Text(
+                l10n.createEvent,
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
@@ -212,18 +274,19 @@ class HomePage extends ConsumerWidget {
         onTap: (index) {
           ref.read(appProvider.notifier).cambiaIndice(index);
         },
-        items: const [
+        // Anche le etichette della navigazione arrivano dai file ARB.
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.map_rounded),
-            label: 'Mappa',
+            icon: const Icon(Icons.map_rounded),
+            label: l10n.mapTab,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.sports_soccer_rounded),
-            label: 'Eventi',
+            icon: const Icon(Icons.sports_soccer_rounded),
+            label: l10n.eventsTab,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
-            label: 'Profilo',
+            icon: const Icon(Icons.person_rounded),
+            label: l10n.profileTab,
           ),
         ],
       ),

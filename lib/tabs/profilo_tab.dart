@@ -163,7 +163,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   nomeCtrl.text.trim(),
                 );
               }
-              if (mounted) Navigator.pop(context);
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
             },
             child: const Text("Salva"),
           ),
@@ -210,7 +212,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 widget.user!.uid,
                 bioCtrl.text.trim(),
               );
-              if (mounted) Navigator.pop(context);
+              if (context.mounted) {
+                Navigator.pop(context);
+              }
             },
             child: const Text("Salva"),
           ),
@@ -266,7 +270,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
             final evento = mieiEventi[index];
 
             return Card(
-              color: Colors.white.withOpacity(0.05),
+              color: Colors.white.withValues(alpha: 0.05),
               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15),
@@ -290,7 +294,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   );
                 },
                 leading: CircleAvatar(
-                  backgroundColor: AppTheme.primaryColor.withOpacity(0.2),
+                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.2),
                   child: const Icon(Icons.sports, color: AppTheme.primaryColor),
                 ),
                 title: Text(
@@ -316,8 +320,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.user == null)
+    if (widget.user == null) {
       return const Center(child: Text("Utente non trovato"));
+    }
 
     return StreamBuilder<UtenteFirebase?>(
       stream: _userService.getProfiloStream(widget.user!.uid),
@@ -370,22 +375,22 @@ class _ProfiloTabState extends State<ProfiloTab> {
                     child: CircleAvatar(
                       radius: 70,
                       backgroundColor: AppTheme.secondaryColor,
-                    backgroundImage: hasFotoProfilo
+                      backgroundImage: hasFotoProfilo
                           ? NetworkImage(profilo.fotoProfilo)
                           : null,
                       child: _caricamentoFoto
                           ? const CircularProgressIndicator(color: Colors.white)
                           : !hasFotoProfilo
-                              ? Text(
-                                  username.isNotEmpty
-                                      ? username[0].toUpperCase()
-                                      : '?',
-                                  style: const TextStyle(
-                                    fontSize: 50,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : null,
+                          ? Text(
+                              username.isNotEmpty
+                                  ? username[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                fontSize: 50,
+                                color: Colors.white,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
                   CircleAvatar(
@@ -435,7 +440,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(15),
                       border: Border.all(color: Colors.white10),
                     ),

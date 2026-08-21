@@ -1,0 +1,13 @@
+{
+  "appTitle": "PlayZone",
+  "languageTooltip": "Changer de langue",
+  "languageItalian": "Italien",
+  "languageEnglish": "Anglais",
+  "languageSpanish": "Espagnol",
+  "languageFrench": "Français",
+  "languageGerman": "Allemand",
+  "createEvent": "CRÉER",
+  "mapTab": "Carte",
+  "eventsTab": "Événements",
+  "profileTab": "Profil"
+}

@@ -9,15 +9,25 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart">
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/lib/l10n/app_fr.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/110n.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/ app_fr.arb" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_de.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_de.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_en.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_es.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_es.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_it.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_it.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/providers/app_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/app_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/HomePage.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/authPage.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/widget_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/widget_test.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,7 +35,8 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="177" />
+    <option name="cachedIndexableFilesCount" value="187" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileEditorManager">
     <leaf>
@@ -235,7 +246,9 @@
       <workItem from="1782483229142" duration="273000" />
       <workItem from="1782641737182" duration="82000" />
       <workItem from="1782997156813" duration="14000" />
-      <workItem from="1787157853940" duration="8709000" />
+      <workItem from="1787157853940" duration="9037000" />
+      <workItem from="1787320241729" duration="5025000" />
+      <workItem from="1787325385614" duration="2092000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -333,7 +346,15 @@
       <option name="project" value="LOCAL" />
       <updated>1787236811426</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS.">
+      <option name="closed" value="true" />
+      <created>1787239298305</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1787239298305</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -401,7 +422,8 @@
     <MESSAGE value="refactor: migliorie nella sezione Profilo per le fotoProfilo" />
     <MESSAGE value="feat: aggiunta la possibilità di condividere un evento" />
     <MESSAGE value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
+    <MESSAGE value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

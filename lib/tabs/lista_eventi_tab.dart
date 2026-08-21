@@ -31,7 +31,7 @@ class ListaEventiTab extends StatelessWidget {
         final e = eventi[index];
         final categoria = e.categoria;
         return Card(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha: 0.05),
           margin: const EdgeInsets.only(bottom: 15),
           child: ListTile(
             leading: Icon(categoria.icona, color: categoria.colore),

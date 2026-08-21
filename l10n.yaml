@@ -1,0 +1,11 @@
+# Cartella che contiene i file ARB con le traduzioni.
+arb-dir: lib/l10n
+
+# L'italiano e' il file di riferimento per tutte le altre lingue.
+template-arb-file: app_it.arb
+
+# I file Dart generati vengono tenuti separati dai file ARB.
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+nullable-getter: false
+format: true
