@@ -1,0 +1,20 @@
+# Indico a Flutter dove trovare i file con le traduzioni.
+arb-dir: lib/l10n
+
+# Uso l'italiano come lingua principale dell'app.
+template-arb-file: app_it.arb
+
+# Faccio generare i file Dart in una cartella separata, così il codice resta ordinato.
+output-dir: lib/l10n/generated
+
+# Nome del file Dart che Flutter genererà automaticamente.
+output-localization-file: app_localizations.dart
+
+# Genero i file dentro lib, evitando il vecchio package sintetico flutter_gen.
+synthetic-package: false
+
+# Così AppLocalizations.of(context) non restituisce un valore nullable.
+nullable-getter: false
+
+# Formatto automaticamente i file generati.
+format: true 

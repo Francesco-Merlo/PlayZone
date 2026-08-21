@@ -1,0 +1,23 @@
+{
+  "appTitle": "PlayZone",
+  "@appTitle": {
+    "description": "Nome dell'app mostrato nella barra principale."
+  },
+  "counterMessage": "Hai premuto il pulsante questa quantità di volte:",
+  "@counterMessage": {
+    "description": "Messaggio mostrato sopra al contatore."
+  },
+  "incrementTooltip": "Incrementa contatore",
+  "@incrementTooltip": {
+    "description": "Tooltip del pulsante che incrementa il contatore."
+  },
+  "languageTooltip": "Cambia lingua",
+  "@languageTooltip": {
+    "description": "Tooltip del pulsante usato per aprire il menu delle lingue."
+  },
+  "languageItalian": "Italiano",
+  "languageEnglish": "Inglese",
+  "languageSpanish": "Spagnolo",
+  "languageFrench": "Francese",
+  "languageGerman": "Tedesco"
+}

@@ -1,0 +1,11 @@
+{
+  "appTitle": "PlayZone",
+  "counterMessage": "You have pushed the button this many times:",
+  "incrementTooltip": "Increment counter",
+  "languageTooltip": "Change language",
+  "languageItalian": "Italian",
+  "languageEnglish": "English",
+  "languageSpanish": "Spanish",
+  "languageFrench": "French",
+  "languageGerman": "German"
+} 
