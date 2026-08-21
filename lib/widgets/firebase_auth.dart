@@ -1,36 +1,36 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Auth {
-  //istanza che si occupa della gestione dell'autentificazione
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  Auth({FirebaseAuth? firebaseAuth})
+    : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
 
-  //prendiamo il nostro utente da firebaseAuth.currentUser
-  User? get currenteUser => _firebaseAuth.currentUser;
+  final FirebaseAuth _firebaseAuth;
 
-  //prendiamo in modo costante i cambiamenti
+  User? get currentUser => _firebaseAuth.currentUser;
+
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
-  Future<void> signInWithEmailAndPassword({
+  Future<UserCredential> signInWithEmailAndPassword({
     required String email,
     required String password,
-  }) async {
-    await _firebaseAuth.signInWithEmailAndPassword(
+  }) {
+    return _firebaseAuth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
   }
 
-  Future<void> createUserWithEmailAndPassword({
+  Future<UserCredential> createUserWithEmailAndPassword({
     required String email,
     required String password,
-  }) async {
-    await _firebaseAuth.createUserWithEmailAndPassword(
+  }) {
+    return _firebaseAuth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
   }
 
-  Future<void> signOut() async {
-    await _firebaseAuth.signOut();
+  Future<void> signOut() {
+    return _firebaseAuth.signOut();
   }
-} //Auth
+}

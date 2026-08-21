@@ -81,34 +81,46 @@ class _ProfiloTabState extends State<ProfiloTab> {
   }
 
   Future<void> _caricaFoto(ImageSource sorgente) async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(
-      source: sorgente,
-      imageQuality: 50,
-    );
+    final picker = ImagePicker();
 
-    if (image != null && widget.user != null) {
-      setState(() => _caricamentoFoto = true);
-      try {
-        File file = File(image.path);
-        String fileName = 'profili/${widget.user!.uid}.jpg';
-        Reference ref = FirebaseStorage.instance.ref().child(fileName);
-        await ref.putFile(file);
+    final image = await picker.pickImage(source: sorgente, imageQuality: 50);
 
-        String downloadUrl = await ref.getDownloadURL();
-        await _userService.aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
+    if (image == null || widget.user == null || !mounted) {
+      return;
+    }
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Foto aggiornata!"),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-      } catch (e) {
-        print("Errore caricamento: $e");
-      } finally {
+    setState(() => _caricamentoFoto = true);
+
+    try {
+      final file = File(image.path);
+      final fileName = 'profili/${widget.user!.uid}.jpg';
+      final storageRef = FirebaseStorage.instance.ref().child(fileName);
+
+      await storageRef.putFile(file);
+
+      final downloadUrl = await storageRef.getDownloadURL();
+
+      await _userService.aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Foto aggiornata!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Errore durante il caricamento della foto.'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
         setState(() => _caricamentoFoto = false);
       }
     }
@@ -217,6 +229,15 @@ class _ProfiloTabState extends State<ProfiloTab> {
           );
         }
 
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text(
+              'Errore durante il caricamento degli eventi.',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          );
+        }
+
         final tuttiEventi = snapshot.data ?? [];
         final mieiEventi = tuttiEventi
             .where((evento) => evento.creatoreId == widget.user!.uid)
@@ -307,9 +328,29 @@ class _ProfiloTabState extends State<ProfiloTab> {
           );
         }
 
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text(
+              'Errore durante il caricamento del profilo.',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          );
+        }
+
         final profilo = snapshot.data;
-        final String username = profilo?.username ?? 'Giocatore';
-        final String bio = profilo?.bio ?? 'Appassionato di sport!';
+
+        if (profilo == null) {
+          return const Center(
+            child: Text(
+              'Profilo non disponibile.',
+              style: TextStyle(color: Colors.white),
+            ),
+          );
+        }
+
+        final username = profilo.username;
+        final bio = profilo.bio;
+        final hasFotoProfilo = profilo.fotoProfilo.trim().isNotEmpty;
 
         return SingleChildScrollView(
           child: Column(
@@ -329,25 +370,22 @@ class _ProfiloTabState extends State<ProfiloTab> {
                     child: CircleAvatar(
                       radius: 70,
                       backgroundColor: AppTheme.secondaryColor,
-                      backgroundImage:
-                          profilo?.fotoProfilo != null &&
-                              profilo!.fotoProfilo!.isNotEmpty
-                          ? NetworkImage(profilo.fotoProfilo!)
+                    backgroundImage: hasFotoProfilo
+                          ? NetworkImage(profilo.fotoProfilo)
                           : null,
                       child: _caricamentoFoto
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : (profilo?.fotoProfilo == null ||
-                                profilo!.fotoProfilo!.isEmpty)
-                          ? Text(
-                              username.isNotEmpty
-                                  ? username[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                fontSize: 50,
-                                color: Colors.white,
-                              ),
-                            )
-                          : null,
+                          : !hasFotoProfilo
+                              ? Text(
+                                  username.isNotEmpty
+                                      ? username[0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    fontSize: 50,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : null,
                     ),
                   ),
                   CircleAvatar(
@@ -383,7 +421,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 ],
               ),
               Text(
-                widget.user!.email!,
+                profilo.email,
                 style: const TextStyle(color: Colors.white54),
               ),
               const SizedBox(height: 25),

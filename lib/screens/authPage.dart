@@ -1,6 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+
 import '../services/user_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/firebase_auth.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -10,237 +14,375 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  bool isLogin = true;
-  String errorMessage = '';
 
-  // 1. METODO PER IL LOGIN
-  Future<void> signIn() async {
-    try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        errorMessage = e.message ?? 'Errore di accesso';
-      });
-    }
+  final Auth _auth = Auth();
+  final UserService _userService = UserService();
+
+  bool _isLogin = true;
+  bool _isLoading = false;
+  bool _obscurePassword = true;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
-  // 2. METODO PER LA REGISTRAZIONE
-  Future<void> createUser() async {
-    try {
-      // 1. Crea l'account su Firebase Auth
-      UserCredential userCredential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-            email: _emailController.text.trim(),
-            password: _passwordController.text.trim(),
-          );
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
 
-      // 2. Crea il profilo reale sul Database Firestore!
-      if (userCredential.user != null) {
-        await UserService().creaProfiloSeNonEsiste(
-          userCredential.user!.uid,
-          userCredential.user!.email!,
+    if (email.isEmpty) {
+      return 'Inserisci un indirizzo email.';
+    }
+
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+    if (!emailRegex.hasMatch(email)) {
+      return 'Inserisci un indirizzo email valido.';
+    }
+
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+
+    if (password.isEmpty) {
+      return 'Inserisci la password.';
+    }
+
+    if (!_isLogin && password.length < 6) {
+      return 'La password deve contenere almeno 6 caratteri.';
+    }
+
+    return null;
+  }
+
+  Future<void> _submit() async {
+    if (_isLoading || !_formKey.currentState!.validate()) {
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final email = _emailController.text.trim();
+
+    // Non faccio trim sulla password perché anche gli spazi possono farne parte.
+    final password = _passwordController.text;
+
+    try {
+      if (_isLogin) {
+        await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        final credential = await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+
+        final user = credential.user;
+
+        if (user == null) {
+          throw StateError('Firebase non ha restituito il nuovo utente.');
+        }
+
+        // La password resta in Firebase Authentication.
+        // In Firestore salviamo solamente i dati pubblici del profilo.
+        await _userService.creaProfiloSeNonEsiste(
+          user.uid,
+          user.email ?? email,
         );
       }
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        errorMessage = e.message ?? 'Errore di registrazione';
-      });
+    } on FirebaseAuthException catch (error) {
+      _showError(_getAuthErrorMessage(error.code));
+    } on FirebaseException catch (error) {
+      _showError(
+        error.message ?? 'Non è stato possibile aggiornare il database.',
+      );
+    } catch (_) {
+      _showError('Si è verificato un errore imprevisto.');
+    } finally {
+      // Dopo un await la pagina potrebbe essere già stata sostituita dalla home.
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  // 3. IL NUOVO METODO SUBMIT (Collega il bottone alle due funzioni)
-  Future<void> submit() async {
-    // Controllo sicurezza: i campi non devono essere vuoti
-    if (_emailController.text.trim().isEmpty ||
-        _passwordController.text.trim().isEmpty) {
-      setState(() {
-        errorMessage = "Per favore, inserisci Email e Password.";
-      });
-      return; // Ferma l'esecuzione qui
+  void _switchMode() {
+    if (_isLoading) {
+      return;
     }
 
-    // Se stiamo facendo il login chiama signIn, altrimenti createUser
-    if (isLogin) {
-      await signIn();
-    } else {
-      await createUser();
+    setState(() {
+      _isLogin = !_isLogin;
+      _errorMessage = null;
+      _obscurePassword = true;
+    });
+
+    _passwordController.clear();
+  }
+
+  void _showError(String message) {
+    if (!mounted) {
+      return;
     }
+
+    setState(() {
+      _errorMessage = message;
+    });
+  }
+
+  String _getAuthErrorMessage(String code) {
+    switch (code) {
+      case 'invalid-email':
+        return 'L’indirizzo email non è valido.';
+      case 'invalid-credential':
+      case 'user-not-found':
+      case 'wrong-password':
+        return 'Email o password non corrette.';
+      case 'email-already-in-use':
+        return 'Esiste già un account con questa email.';
+      case 'weak-password':
+        return 'La password scelta è troppo debole.';
+      case 'network-request-failed':
+        return 'Controlla la connessione a Internet.';
+      case 'too-many-requests':
+        return 'Troppi tentativi. Riprova tra qualche minuto.';
+      case 'operation-not-allowed':
+        return 'Questo metodo di accesso non è abilitato.';
+      default:
+        return 'Non è stato possibile completare l’operazione.';
+    }
+  }
+
+  InputDecoration _inputDecoration({
+    required String label,
+    required IconData icon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.grey),
+      prefixIcon: Icon(icon, color: AppTheme.primaryColor),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: Colors.white10,
+      contentPadding: const EdgeInsets.all(16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppTheme.primaryColor, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: Colors.redAccent),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Definiamo i colori a tema "PlayZone"
-    final Color primaryColor = Colors.deepPurpleAccent;
-    final Color secondaryColor = Colors.black87;
-
     return Scaffold(
-      // Sfondo con gradiente scuro
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              secondaryColor,
-              secondaryColor.withOpacity(0.8),
-              primaryColor.withOpacity(0.3), // Un tocco di viola in fondo
+              AppTheme.secondaryColor,
+              AppTheme.secondaryColor.withValues(alpha: 0.9),
+              AppTheme.primaryColor.withValues(alpha: 0.3),
             ],
           ),
         ),
-        child: SingleChildScrollView(
-          // Permette lo scrolling se la tastiera copre i campi
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 80), // Spazio dall'alto
-              // LOGO / ICONA PLAYZONE
-              Icon(
-                Icons.sports_esports_outlined, // Icona a forma di controller
-                size: 100,
-                color: primaryColor,
-              ),
-              const SizedBox(height: 15),
-
-              // TITOLO
-              Text(
-                'PlayZone',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 2,
-                  shadows: [
-                    Shadow(color: primaryColor, blurRadius: 10), // Effetto neon
-                  ],
-                ),
-              ),
-              const SizedBox(height: 5),
-
-              // SOTTOTITOLO (DINAMICO)
-              Text(
-                isLogin ? 'Accedi per giocare' : 'Crea il tuo account',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-              const SizedBox(height: 50),
-
-              // CAMPO EMAIL STILIZZATO
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white10,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: TextField(
-                  controller: _emailController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    labelStyle: const TextStyle(color: Colors.grey),
-                    prefixIcon: Icon(
-                      Icons.email_outlined,
-                      color: primaryColor,
-                    ), // Icona a sinistra
-                    border: InputBorder.none, // Togliamo il bordo di default
-                    contentPadding: const EdgeInsets.all(16),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-
-              // CAMPO PASSWORD STILIZZATO
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white10,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: TextField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    labelStyle: const TextStyle(color: Colors.grey),
-                    prefixIcon: Icon(Icons.lock_outlined, color: primaryColor),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.all(16),
-                  ),
-                ),
-              ),
-
-              // MESSAGGIO DI ERRORE (SE ESISTE)
-              if (errorMessage.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 15),
-                  child: Text(
-                    errorMessage,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 14,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                // Evita che il form diventi troppo largo su tablet e desktop.
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: AutofillGroup(
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.sports_esports_outlined,
+                          size: 96,
+                          color: AppTheme.primaryColor,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'PlayZone',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 40,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2,
+                            shadows: [
+                              Shadow(
+                                color: AppTheme.primaryColor,
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _isLogin
+                              ? 'Accedi per giocare'
+                              : 'Crea il tuo account',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 48),
+                        TextFormField(
+                          controller: _emailController,
+                          enabled: !_isLoading,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: _inputDecoration(
+                            label: 'Email',
+                            icon: Icons.email_outlined,
+                          ),
+                          validator: _validateEmail,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _passwordController,
+                          enabled: !_isLoading,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: [
+                            _isLogin
+                                ? AutofillHints.password
+                                : AutofillHints.newPassword,
+                          ],
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: _inputDecoration(
+                            label: 'Password',
+                            icon: Icons.lock_outlined,
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? 'Mostra password'
+                                  : 'Nascondi password',
+                              onPressed: _isLoading
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _obscurePassword = !_obscurePassword;
+                                      });
+                                    },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                          validator: _validatePassword,
+                          onFieldSubmitted: (_) {
+                            _submit();
+                          },
+                        ),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            _errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 30),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 55,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _submit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryColor,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: AppTheme.primaryColor
+                                  .withValues(alpha: 0.5),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox.square(
+                                    dimension: 24,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : Text(
+                                    _isLogin ? 'ACCEDI' : 'REGISTRATI',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: _isLoading ? null : _switchMode,
+                          child: Text(
+                            _isLogin
+                                ? 'Non hai un account? Registrati'
+                                : 'Hai già un account? Accedi',
+                            style: const TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              const SizedBox(height: 30),
-
-              // BOTTONE PRINCIPALE STILIZZATO
-              Container(
-                width: double.infinity,
-                height: 55,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primaryColor.withOpacity(0.5),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  onPressed: submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                  child: Text(
-                    isLogin ? 'ACCEDI' : 'REGISTRATI',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                ),
               ),
-              const SizedBox(height: 20),
-
-              // TESTO PER CAMBIARE MODALITÀ
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    isLogin = !isLogin;
-                    errorMessage =
-                        ''; // Puliamo l'errore al cambio di schermata
-                  });
-                },
-                child: Text(
-                  isLogin
-                      ? 'Non hai un account? Crea uno ora'
-                      : 'Hai già un account? Accedi',
-                  style: const TextStyle(color: Colors.grey),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

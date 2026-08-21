@@ -20,16 +20,26 @@ class UtenteFirebase {
   });
 
   factory UtenteFirebase.fromMap(Map<String, dynamic> map, String documentId) {
+    T leggiCampo<T>(String nome) {
+      final valore = map[nome];
+
+      if (valore is T) {
+        return valore;
+      }
+
+      throw FormatException(
+        'Il campo "$nome" manca oppure non è del tipo corretto.',
+      );
+    }
+
     return UtenteFirebase(
       uid: documentId,
-      email: map['email'] ?? '',
-      username: map['username'] ?? 'Giocatore Misterioso',
-      fotoProfilo:
-          map['fotoProfilo'] ??
-          'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png',
-      bio: map['bio'] ?? 'Nessuna bio inserita.',
-      eventiCreati: map['eventiCreati'] ?? 0,
-      eventiPartecipati: map['eventiPartecipati'] ?? 0,
+      email: leggiCampo<String>('email'),
+      username: leggiCampo<String>('username'),
+      fotoProfilo: leggiCampo<String>('fotoProfilo'),
+      bio: leggiCampo<String>('bio'),
+      eventiCreati: leggiCampo<int>('eventiCreati'),
+      eventiPartecipati: leggiCampo<int>('eventiPartecipati'),
     );
   }
 
