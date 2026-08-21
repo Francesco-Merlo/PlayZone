@@ -9,24 +9,29 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/lib/l10n/app_fr.arb" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/110n.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/l10n/ app_fr.arb" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_de.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_de.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_en.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_es.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_es.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/app_fr.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_fr.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_it.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_it.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_de.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_de.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_en.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_en.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_es.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_es.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_fr.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_fr.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_it.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_it.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/HomePage.dart" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/authPage.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/models/sport_category.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_category.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/models/sport_event.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_event.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/auth_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/auth_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/screens/home_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/home_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/services/user_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/user_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/widget_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/widget_test.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -72,61 +77,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0220851553944674" />
-      <entry key="MS500" value="1.883312850458454" />
-      <entry key="S2" value="5.858857372719767" />
-      <entry key="S5" value="10.596385565064411" />
-      <entry key="S10" value="14.055011891398456" />
-      <entry key="S30" value="17.616820437480072" />
-      <entry key="S60" value="18.8421054489722" />
-      <entry key="M2" value="21.113763468708893" />
-      <entry key="M5" value="31.998134033024186" />
-      <entry key="M10" value="44.686970534271424" />
-      <entry key="M15" value="51.546310847057356" />
-      <entry key="M30" value="60.43481398790549" />
-      <entry key="H1" value="65.83461590114469" />
-      <entry key="H2" value="68.81479060329383" />
-      <entry key="H4" value="70.38085815583555" />
-      <entry key="D1" value="71.72637753241405" />
-      <entry key="W1" value="71.96081780068656" />
+      <entry key="MS100" value="1.0105646856691668" />
+      <entry key="MS500" value="1.6402341521476131" />
+      <entry key="S2" value="4.161879400855476" />
+      <entry key="S5" value="7.681765369643181" />
+      <entry key="S10" value="12.611981220354103" />
+      <entry key="S30" value="22.452584793370338" />
+      <entry key="S60" value="27.07252259391278" />
+      <entry key="M2" value="31.349987837328285" />
+      <entry key="M5" value="43.35840520400566" />
+      <entry key="M10" value="56.564257834083705" />
+      <entry key="M15" value="63.68875706307393" />
+      <entry key="M30" value="72.93529621569577" />
+      <entry key="H1" value="78.56334644538487" />
+      <entry key="H2" value="81.67321613319888" />
+      <entry key="H4" value="83.30850971886522" />
+      <entry key="D1" value="84.71409585300243" />
+      <entry key="W1" value="84.95905770856682" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="2.5074905351384156E-87" />
-      <entry key="S5" value="2.2892631679951047E-35" />
-      <entry key="S10" value="4.784624507770043E-18" />
-      <entry key="S30" value="1.6854100878063263E-6" />
-      <entry key="S60" value="0.001316749458829032" />
-      <entry key="M2" value="0.040347709526126506" />
-      <entry key="M5" value="0.3779191354910992" />
-      <entry key="M10" value="0.8509994728877662" />
-      <entry key="M15" value="1.1258791172280262" />
-      <entry key="M30" value="1.4968605870652716" />
-      <entry key="H1" value="1.7291577437124177" />
-      <entry key="H2" value="1.8593642030043829" />
-      <entry key="H4" value="1.9283251527599985" />
-      <entry key="D1" value="1.9878610200868043" />
-      <entry key="W1" value="1.9982610666061038" />
+      <entry key="S2" value="2.2276592031080795E-90" />
+      <entry key="S5" value="1.3776519159631697E-36" />
+      <entry key="S10" value="1.1737341760328027E-18" />
+      <entry key="S30" value="1.0550658162250693E-6" />
+      <entry key="S60" value="0.0010418138583285223" />
+      <entry key="M2" value="0.035889084201686995" />
+      <entry key="M5" value="0.3606253722472909" />
+      <entry key="M10" value="0.8313003995619392" />
+      <entry key="M15" value="1.1084366982889267" />
+      <entry key="M30" value="1.4852204467482737" />
+      <entry key="H1" value="1.7224213375914585" />
+      <entry key="H2" value="1.8557388381917546" />
+      <entry key="H4" value="1.9264443235081465" />
+      <entry key="D1" value="1.9875377388937885" />
+      <entry key="W1" value="1.9982146387231963" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9939861231724327" />
-      <entry key="MS500" value="1.869664475545956" />
-      <entry key="S2" value="5.846655955555432" />
-      <entry key="S5" value="10.588126744352333" />
-      <entry key="S10" value="14.049746437146393" />
-      <entry key="S30" value="17.61468751814767" />
-      <entry key="S60" value="18.841788043478306" />
-      <entry key="M2" value="21.14410327172979" />
-      <entry key="M5" value="32.33328201294699" />
-      <entry key="M10" value="45.48862278840402" />
-      <entry key="M15" value="52.6285734005172" />
-      <entry key="M30" value="61.90271893808435" />
-      <entry key="H1" value="67.54708262499068" />
-      <entry key="H2" value="70.665192976848" />
-      <entry key="H4" value="72.30453974051467" />
-      <entry key="D1" value="73.7134412712954" />
-      <entry key="W1" value="73.95896438787798" />
+      <entry key="MS100" value="0.9559156464641695" />
+      <entry key="MS500" value="1.6217992007756261" />
+      <entry key="S2" value="4.151672659067047" />
+      <entry key="S5" value="7.673333181974431" />
+      <entry key="S10" value="12.604014378029223" />
+      <entry key="S30" value="22.447561815231673" />
+      <entry key="S60" value="27.070134991081932" />
+      <entry key="M2" value="31.37582159651331" />
+      <entry key="M5" value="43.67773314379462" />
+      <entry key="M10" value="57.34710770956339" />
+      <entry key="M15" value="64.75408831448465" />
+      <entry key="M30" value="74.39170345732482" />
+      <entry key="H1" value="80.2691003088215" />
+      <entry key="H2" value="83.51998984873983" />
+      <entry key="H4" value="85.23030461317" />
+      <entry key="D1" value="86.7008347076743" />
+      <entry key="W1" value="86.95715762298653" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -248,7 +253,7 @@
       <workItem from="1782997156813" duration="14000" />
       <workItem from="1787157853940" duration="9037000" />
       <workItem from="1787320241729" duration="5025000" />
-      <workItem from="1787325385614" duration="2092000" />
+      <workItem from="1787325385614" duration="4387000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -354,7 +359,15 @@
       <option name="project" value="LOCAL" />
       <updated>1787239298305</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione.">
+      <option name="closed" value="true" />
+      <created>1787327596870</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1787327596870</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -423,7 +436,8 @@
     <MESSAGE value="feat: aggiunta la possibilità di condividere un evento" />
     <MESSAGE value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
     <MESSAGE value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
+    <MESSAGE value="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione." />
+    <option name="LAST_COMMIT_MESSAGE" value="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione." />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

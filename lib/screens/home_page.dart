@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../l10n/generated/app_localizations.dart';
+import '../l10n/localization_extensions.dart';
 import '../models/sport_category.dart';
 import '../models/sport_event.dart';
 import '../providers/app_provider.dart';
@@ -14,6 +14,7 @@ import '../tabs/profilo_tab.dart';
 import '../theme/app_theme.dart';
 import '../widgets/crea_evento_dialog.dart';
 import '../widgets/dettaglio_evento.dart';
+import '../widgets/language_menu_button.dart';
 
 class HomePage extends ConsumerWidget {
   // La callback arriva da MyApp, che conserva la lingua scelta.
@@ -30,26 +31,6 @@ class HomePage extends ConsumerWidget {
 
   Future<void> _esci() async {
     await FirebaseAuth.instance.signOut();
-  }
-
-  PopupMenuItem<Locale> _buildLanguageItem({
-    required Locale locale,
-    required Locale selectedLocale,
-    required String label,
-  }) {
-    // La spunta permette di riconoscere subito la lingua attiva.
-    final isSelected = selectedLocale.languageCode == locale.languageCode;
-
-    return PopupMenuItem(
-      value: locale,
-      child: Row(
-        children: [
-          Icon(isSelected ? Icons.check : Icons.language, size: 18),
-          const SizedBox(width: 12),
-          Text(label),
-        ],
-      ),
-    );
   }
 
   void _apriDettagli(BuildContext context, Evento evento) {
@@ -75,7 +56,13 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildBarraFiltri(WidgetRef ref, AppState stato) {
+  Widget _buildBarraFiltri(
+    BuildContext context,
+    WidgetRef ref,
+    AppState stato,
+  ) {
+    final l10n = context.l10n;
+
     return Container(
       height: 50,
       margin: const EdgeInsets.only(top: 8, bottom: 8),
@@ -91,7 +78,7 @@ class HomePage extends ConsumerWidget {
             padding: const EdgeInsets.only(right: 10),
             child: ChoiceChip(
               label: Text(
-                categoria.nome,
+                categoria.etichetta(l10n),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: isSelected ? Colors.black : Colors.white,
@@ -123,10 +110,7 @@ class HomePage extends ConsumerWidget {
     // watch ricostruisce la schermata quando AppState cambia.
     final stato = ref.watch(appProvider);
 
-    // Tengo traduzioni e lingua corrente in due variabili per non ripetere
-    // le stesse chiamate nella costruzione del menu.
-    final l10n = AppLocalizations.of(context);
-    final selectedLocale = Localizations.localeOf(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: AppTheme.secondaryColor,
@@ -142,41 +126,10 @@ class HomePage extends ConsumerWidget {
           ),
         ),
         actions: [
-          // Il menu cambia la lingua senza dover riavviare l'app.
-          PopupMenuButton<Locale>(
-            tooltip: l10n.languageTooltip,
-            icon: const Icon(Icons.translate),
-            onSelected: onLocaleChanged,
-            itemBuilder: (context) => [
-              _buildLanguageItem(
-                locale: const Locale('it'),
-                selectedLocale: selectedLocale,
-                label: l10n.languageItalian,
-              ),
-              _buildLanguageItem(
-                locale: const Locale('en'),
-                selectedLocale: selectedLocale,
-                label: l10n.languageEnglish,
-              ),
-              _buildLanguageItem(
-                locale: const Locale('es'),
-                selectedLocale: selectedLocale,
-                label: l10n.languageSpanish,
-              ),
-              _buildLanguageItem(
-                locale: const Locale('fr'),
-                selectedLocale: selectedLocale,
-                label: l10n.languageFrench,
-              ),
-              _buildLanguageItem(
-                locale: const Locale('de'),
-                selectedLocale: selectedLocale,
-                label: l10n.languageGerman,
-              ),
-            ],
-          ),
+          LanguageMenuButton(onLocaleChanged: onLocaleChanged),
           if (stato.indiceSelezionato == 2)
             IconButton(
+              tooltip: l10n.logoutAction,
               onPressed: _esci,
               icon: const Icon(Icons.logout, color: Colors.redAccent),
             ),
@@ -226,7 +179,7 @@ class HomePage extends ConsumerWidget {
                 return Column(
                   children: [
                     if (stato.indiceSelezionato < 2)
-                      _buildBarraFiltri(ref, stato),
+                      _buildBarraFiltri(context, ref, stato),
                     Expanded(
                       child: IndexedStack(
                         index: stato.indiceSelezionato,

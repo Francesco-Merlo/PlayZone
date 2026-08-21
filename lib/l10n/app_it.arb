@@ -1,12 +1,6 @@
 {
   "appTitle": "PlayZone",
-  "@appTitle": {
-    "description": "Nome dell'app mostrato nella barra principale."
-  },
   "languageTooltip": "Cambia lingua",
-  "@languageTooltip": {
-    "description": "Tooltip del pulsante usato per aprire il menu delle lingue."
-  },
   "languageItalian": "Italiano",
   "languageEnglish": "Inglese",
   "languageSpanish": "Spagnolo",
@@ -15,5 +9,128 @@
   "createEvent": "CREA",
   "mapTab": "Mappa",
   "eventsTab": "Eventi",
-  "profileTab": "Profilo"
+  "profileTab": "Profilo",
+  "cancelAction": "Annulla",
+  "saveAction": "Salva",
+  "closeAction": "Chiudi",
+  "deleteAction": "Elimina",
+  "sportAll": "Tutti",
+  "sportFootball": "Calcio",
+  "sportTennis": "Tennis",
+  "sportPadel": "Padel",
+  "sportBasketball": "Basket",
+  "sportVolleyball": "Pallavolo",
+  "sportVideoGames": "Videogiochi",
+  "sportOther": "Altro",
+  "levelBeginner": "Principiante",
+  "levelAmateur": "Amatoriale",
+  "levelCompetitive": "Competitivo",
+  "eventLevelValue": "Livello: {level}",
+  "@eventLevelValue": {
+    "placeholders": {
+      "level": {"type": "String"}
+    }
+  },
+  "authLoginSubtitle": "Accedi per giocare",
+  "authRegisterSubtitle": "Crea il tuo account",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "showPassword": "Mostra password",
+  "hidePassword": "Nascondi password",
+  "loginAction": "ACCEDI",
+  "registerAction": "REGISTRATI",
+  "switchToRegister": "Non hai un account? Registrati",
+  "switchToLogin": "Hai già un account? Accedi",
+  "emailRequiredError": "Inserisci un indirizzo email.",
+  "emailInvalidError": "Inserisci un indirizzo email valido.",
+  "passwordRequiredError": "Inserisci la password.",
+  "passwordLengthError": "La password deve contenere almeno 6 caratteri.",
+  "invalidEmailError": "L’indirizzo email non è valido.",
+  "invalidCredentialsError": "Email o password non corrette.",
+  "emailAlreadyInUseError": "Esiste già un account con questa email.",
+  "weakPasswordError": "La password scelta è troppo debole.",
+  "networkError": "Controlla la connessione a Internet.",
+  "tooManyRequestsError": "Troppi tentativi. Riprova tra qualche minuto.",
+  "operationNotAllowedError": "Questo metodo di accesso non è abilitato.",
+  "authGenericError": "Non è stato possibile completare l’operazione.",
+  "databaseUpdateError": "Non è stato possibile aggiornare il database.",
+  "unexpectedError": "Si è verificato un errore imprevisto.",
+  "nearbyEventsEmpty": "Nessun evento nelle vicinanze.\nSii il primo a crearne uno!",
+  "eventsLoadingError": "Errore durante il caricamento degli eventi.",
+  "missingPlayers": "{count, plural, =0{Nessun giocatore mancante} =1{Manca 1 giocatore} other{Mancano {count} giocatori}}",
+  "@missingPlayers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "changeProfilePhoto": "Cambia foto profilo",
+  "takePhoto": "Scatta una foto",
+  "chooseFromGallery": "Scegli dalla galleria",
+  "photoUpdated": "Foto aggiornata!",
+  "photoUploadError": "Errore durante il caricamento della foto.",
+  "editUsername": "Modifica username",
+  "usernameHint": "Scegli il tuo nome...",
+  "editBio": "Modifica bio",
+  "bioHint": "Racconta qualcosa di te...",
+  "noPublishedEvents": "Non hai ancora pubblicato nessun evento.",
+  "userNotFound": "Utente non trovato",
+  "profileLoadingError": "Errore durante il caricamento del profilo.",
+  "profileUnavailable": "Profilo non disponibile.",
+  "defaultProfileBio": "Appassionato di sport!",
+  "tapToEdit": "Tocca per modificare",
+  "myAnnouncements": "I MIEI ANNUNCI",
+  "logoutAction": "ESCI DALL’ACCOUNT",
+  "editUsernameTooltip": "Modifica username",
+  "editBioTooltip": "Modifica biografia",
+  "changePhotoTooltip": "Cambia foto profilo",
+  "newEvent": "Nuovo annuncio",
+  "eventTitleLabel": "Titolo",
+  "eventPlaceLabel": "Luogo (es. Stadio)",
+  "eventDateTimeLabel": "Data e ora",
+  "eventDescriptionLabel": "Descrizione",
+  "missingPlayersLabel": "Mancanti",
+  "contactLabel": "Contatto (IG / WA)",
+  "categoryLabel": "Categoria",
+  "levelLabel": "Livello",
+  "publishNow": "Pubblica ora",
+  "requiredEventFields": "Compila titolo, luogo, data, contatto e giocatori mancanti.",
+  "addressNotFound": "Indirizzo non trovato, usata una posizione approssimativa.",
+  "eventPublished": "Annuncio pubblicato!",
+  "eventCreationError": "Non è stato possibile pubblicare l’annuncio.",
+  "distanceMeters": " ({distance} m da te)",
+  "@distanceMeters": {
+    "placeholders": {
+      "distance": {"type": "int"}
+    }
+  },
+  "distanceKilometers": " ({distance} km da te)",
+  "@distanceKilometers": {
+    "placeholders": {
+      "distance": {"type": "String"}
+    }
+  },
+  "descriptionLabel": "Descrizione:",
+  "noDescription": "Nessuna descrizione.",
+  "deleteAnnouncement": "Elimina annuncio",
+  "deleteEventConfirmation": "Sei sicuro di voler eliminare questo evento?",
+  "eventDeleted": "Evento eliminato",
+  "deleteEventButton": "ELIMINA EVENTO",
+  "contactOrganizer": "Contatta l’organizzatore",
+  "writeToContact": "Scrivi a:\n\n{contact}",
+  "@writeToContact": {
+    "placeholders": {
+      "contact": {"type": "String"}
+    }
+  },
+  "showContactButton": "MOSTRA CONTATTO",
+  "shareEventTooltip": "Condividi evento",
+  "shareEventMessage": "🔥 Ehi! C’è una partita su PlayZone:\n\n🏆 {title}\n📍 Dove: {place}\n🕒 Quando: {date}\n👥 {players}\n\nApri PlayZone per unirti o contatta l’organizzatore!",
+  "@shareEventMessage": {
+    "placeholders": {
+      "title": {"type": "String"},
+      "place": {"type": "String"},
+      "date": {"type": "String"},
+      "players": {"type": "String"}
+    }
+  }
 }

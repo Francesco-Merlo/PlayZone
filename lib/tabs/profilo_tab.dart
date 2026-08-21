@@ -4,10 +4,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
-import '../theme/app_theme.dart';
-import '../services/user_service.dart';
-import '../services/event_service.dart';
+import '../l10n/localization_extensions.dart';
 import '../models/sport_event.dart';
+import '../services/event_service.dart';
+import '../services/user_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/dettaglio_evento.dart';
 
 class ProfiloTab extends StatefulWidget {
@@ -26,6 +27,8 @@ class _ProfiloTabState extends State<ProfiloTab> {
   bool _caricamentoFoto = false;
 
   void _mostraSceltaFoto() {
+    final l10n = context.l10n;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: AppTheme.secondaryColor,
@@ -37,9 +40,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Cambia foto profilo",
-              style: TextStyle(
+            Text(
+              l10n.changeProfilePhoto,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -51,9 +54,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 Icons.camera_alt,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text(
-                "Scatta una foto",
-                style: TextStyle(color: Colors.white),
+              title: Text(
+                l10n.takePhoto,
+                style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -65,9 +68,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 Icons.photo_library,
                 color: AppTheme.primaryColor,
               ),
-              title: const Text(
-                "Scegli dalla galleria",
-                style: TextStyle(color: Colors.white),
+              title: Text(
+                l10n.chooseFromGallery,
+                style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -81,6 +84,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
   }
 
   Future<void> _caricaFoto(ImageSource sorgente) async {
+    final l10n = context.l10n;
     final picker = ImagePicker();
 
     final image = await picker.pickImage(source: sorgente, imageQuality: 50);
@@ -104,8 +108,8 @@ class _ProfiloTabState extends State<ProfiloTab> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Foto aggiornata!'),
+          SnackBar(
+            content: Text(l10n.photoUpdated),
             backgroundColor: Colors.green,
           ),
         );
@@ -113,8 +117,8 @@ class _ProfiloTabState extends State<ProfiloTab> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Errore durante il caricamento della foto.'),
+          SnackBar(
+            content: Text(l10n.photoUploadError),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -126,11 +130,13 @@ class _ProfiloTabState extends State<ProfiloTab> {
     }
   }
 
-  void _mostraDialogUsername(String nomeAttuale) {
+  Future<void> _mostraDialogUsername(String nomeAttuale) async {
+    final l10n = context.l10n;
     final TextEditingController nomeCtrl = TextEditingController(
       text: nomeAttuale,
     );
-    showDialog(
+
+    await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.secondaryColor,
@@ -138,21 +144,21 @@ class _ProfiloTabState extends State<ProfiloTab> {
           borderRadius: BorderRadius.circular(15),
           side: const BorderSide(color: AppTheme.primaryColor),
         ),
-        title: const Text(
-          "Modifica Username",
-          style: TextStyle(color: Colors.white),
+        title: Text(
+          l10n.editUsername,
+          style: const TextStyle(color: Colors.white),
         ),
         content: TextField(
           controller: nomeCtrl,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(hintText: "Scegli il tuo nome..."),
+          decoration: InputDecoration(hintText: l10n.usernameHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "Annulla",
-              style: TextStyle(color: Colors.white54),
+            child: Text(
+              l10n.cancelAction,
+              style: const TextStyle(color: Colors.white54),
             ),
           ),
           ElevatedButton(
@@ -167,18 +173,22 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 Navigator.pop(context);
               }
             },
-            child: const Text("Salva"),
+            child: Text(l10n.saveAction),
           ),
         ],
       ),
     );
+
+    nomeCtrl.dispose();
   }
 
-  void _mostraDialogBio(String bioAttuale) {
+  Future<void> _mostraDialogBio(String bioAttuale) async {
+    final l10n = context.l10n;
     final TextEditingController bioCtrl = TextEditingController(
       text: bioAttuale,
     );
-    showDialog(
+
+    await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.secondaryColor,
@@ -186,24 +196,19 @@ class _ProfiloTabState extends State<ProfiloTab> {
           borderRadius: BorderRadius.circular(15),
           side: const BorderSide(color: AppTheme.primaryColor),
         ),
-        title: const Text(
-          "Modifica Bio",
-          style: TextStyle(color: Colors.white),
-        ),
+        title: Text(l10n.editBio, style: const TextStyle(color: Colors.white)),
         content: TextField(
           controller: bioCtrl,
           maxLines: 3,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: "Racconta qualcosa di te...",
-          ),
+          decoration: InputDecoration(hintText: l10n.bioHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "Annulla",
-              style: TextStyle(color: Colors.white54),
+            child: Text(
+              l10n.cancelAction,
+              style: const TextStyle(color: Colors.white54),
             ),
           ),
           ElevatedButton(
@@ -216,17 +221,21 @@ class _ProfiloTabState extends State<ProfiloTab> {
                 Navigator.pop(context);
               }
             },
-            child: const Text("Salva"),
+            child: Text(l10n.saveAction),
           ),
         ],
       ),
     );
+
+    bioCtrl.dispose();
   }
 
   Widget _buildImeiEventi() {
     return StreamBuilder<List<Evento>>(
       stream: _eventService.getEventiInTempoReale(),
       builder: (context, snapshot) {
+        final l10n = context.l10n;
+
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(color: AppTheme.primaryColor),
@@ -234,10 +243,10 @@ class _ProfiloTabState extends State<ProfiloTab> {
         }
 
         if (snapshot.hasError) {
-          return const Center(
+          return Center(
             child: Text(
-              'Errore durante il caricamento degli eventi.',
-              style: TextStyle(color: Colors.redAccent),
+              l10n.eventsLoadingError,
+              style: const TextStyle(color: Colors.redAccent),
             ),
           );
         }
@@ -248,12 +257,12 @@ class _ProfiloTabState extends State<ProfiloTab> {
             .toList();
 
         if (mieiEventi.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(20),
+          return Padding(
+            padding: const EdgeInsets.all(20),
             child: Center(
               child: Text(
-                "Non hai ancora pubblicato nessun evento.",
-                style: TextStyle(
+                l10n.noPublishedEvents,
+                style: const TextStyle(
                   color: Colors.white54,
                   fontStyle: FontStyle.italic,
                 ),
@@ -294,8 +303,13 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   );
                 },
                 leading: CircleAvatar(
-                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.2),
-                  child: const Icon(Icons.sports, color: AppTheme.primaryColor),
+                  backgroundColor: evento.categoria.colore.withValues(
+                    alpha: 0.2,
+                  ),
+                  child: Icon(
+                    evento.categoria.icona,
+                    color: evento.categoria.colore,
+                  ),
                 ),
                 title: Text(
                   evento.titolo,
@@ -305,7 +319,8 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   ),
                 ),
                 subtitle: Text(
-                  "${evento.orario}\nMancano ${evento.partecipantiMancanti} giocatori",
+                  '${evento.orarioLocalizzato(context)}\n'
+                  '${l10n.missingPlayers(evento.partecipantiMancanti)}',
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 trailing: const Icon(Icons.star, color: Colors.amber, size: 24),
@@ -320,8 +335,10 @@ class _ProfiloTabState extends State<ProfiloTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     if (widget.user == null) {
-      return const Center(child: Text("Utente non trovato"));
+      return Center(child: Text(l10n.userNotFound));
     }
 
     return StreamBuilder<UtenteFirebase?>(
@@ -334,10 +351,10 @@ class _ProfiloTabState extends State<ProfiloTab> {
         }
 
         if (snapshot.hasError) {
-          return const Center(
+          return Center(
             child: Text(
-              'Errore durante il caricamento del profilo.',
-              style: TextStyle(color: Colors.redAccent),
+              l10n.profileLoadingError,
+              style: const TextStyle(color: Colors.redAccent),
             ),
           );
         }
@@ -345,16 +362,21 @@ class _ProfiloTabState extends State<ProfiloTab> {
         final profilo = snapshot.data;
 
         if (profilo == null) {
-          return const Center(
+          return Center(
             child: Text(
-              'Profilo non disponibile.',
-              style: TextStyle(color: Colors.white),
+              l10n.profileUnavailable,
+              style: const TextStyle(color: Colors.white),
             ),
           );
         }
 
         final username = profilo.username;
-        final bio = profilo.bio;
+        final bioSalvata = profilo.bio.trim();
+        // I vecchi profili contengono la frase italiana nel database: la
+        // riconosciamo e mostriamo la versione tradotta senza migrazioni.
+        final usaBioPredefinita =
+            bioSalvata.isEmpty || bioSalvata == 'Appassionato di sport!';
+        final bio = usaBioPredefinita ? l10n.defaultProfileBio : profilo.bio;
         final hasFotoProfilo = profilo.fotoProfilo.trim().isNotEmpty;
 
         return SingleChildScrollView(
@@ -396,6 +418,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   CircleAvatar(
                     backgroundColor: AppTheme.primaryColor,
                     child: IconButton(
+                      tooltip: l10n.changePhotoTooltip,
                       icon: const Icon(Icons.camera_alt, color: Colors.white),
                       onPressed: _mostraSceltaFoto,
                     ),
@@ -416,6 +439,7 @@ class _ProfiloTabState extends State<ProfiloTab> {
                     ),
                   ),
                   IconButton(
+                    tooltip: l10n.editUsernameTooltip,
                     icon: const Icon(
                       Icons.edit,
                       color: AppTheme.primaryColor,
@@ -434,7 +458,8 @@ class _ProfiloTabState extends State<ProfiloTab> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: InkWell(
-                  onTap: () => _mostraDialogBio(bio),
+                  onTap: () =>
+                      _mostraDialogBio(usaBioPredefinita ? '' : profilo.bio),
                   borderRadius: BorderRadius.circular(15),
                   child: Container(
                     width: double.infinity,
@@ -459,9 +484,12 @@ class _ProfiloTabState extends State<ProfiloTab> {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        const Text(
-                          "Tocca per modificare",
-                          style: TextStyle(color: Colors.white30, fontSize: 10),
+                        Text(
+                          l10n.tapToEdit,
+                          style: const TextStyle(
+                            color: Colors.white30,
+                            fontSize: 10,
+                          ),
                         ),
                       ],
                     ),
@@ -470,13 +498,13 @@ class _ProfiloTabState extends State<ProfiloTab> {
               ),
               const SizedBox(height: 40),
 
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "I MIEI ANNUNCI",
-                    style: TextStyle(
+                    l10n.myAnnouncements,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.5,
@@ -497,9 +525,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
                   child: OutlinedButton.icon(
                     onPressed: widget.onLogout,
                     icon: const Icon(Icons.logout, color: Colors.redAccent),
-                    label: const Text(
-                      "ESCI DALL'ACCOUNT",
-                      style: TextStyle(color: Colors.redAccent),
+                    label: Text(
+                      l10n.logoutAction,
+                      style: const TextStyle(color: Colors.redAccent),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.redAccent),

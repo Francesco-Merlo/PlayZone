@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/localization_extensions.dart';
 import '../models/sport_event.dart';
 
 class ListaEventiTab extends StatelessWidget {
@@ -15,11 +17,11 @@ class ListaEventiTab extends StatelessWidget {
   Widget build(BuildContext context) {
     // Se non ci sono eventi nel database, mostriamo un messaggio
     if (eventi.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          "Nessun evento nelle vicinanze.\nSii il primo a crearne uno!",
+          context.l10n.nearbyEventsEmpty,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 16),
+          style: const TextStyle(color: Colors.white70, fontSize: 16),
         ),
       );
     }
@@ -43,7 +45,7 @@ class ListaEventiTab extends StatelessWidget {
               ),
             ),
             subtitle: Text(
-              "${e.luogo} • ${e.orario}",
+              '${e.luogo} • ${e.orarioLocalizzato(context)}',
               style: const TextStyle(color: Colors.white54),
             ),
             trailing: const Icon(
@@ -51,8 +53,8 @@ class ListaEventiTab extends StatelessWidget {
               color: Colors.white24,
               size: 16,
             ),
-            onTap: () =>
-                onTapEvento(e), // Quando clicchi, apre il popup dei dettagli
+            // Il dettaglio viene aperto dalla Home, che gestisce il bottom sheet.
+            onTap: () => onTapEvento(e),
           ),
         );
       },

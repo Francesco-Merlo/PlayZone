@@ -1,17 +1,20 @@
-import 'sport_category.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
+
+import 'event_level.dart';
+import 'sport_category.dart';
 
 class Evento {
   final String id;
   final String titolo;
   final String orario;
+  final DateTime? dataOra;
   final String descrizione;
   final String luogo;
   final CategoriaSport categoria;
   final LatLng coordinate;
   // Campi per la relazione:
-  final String livello;
+  final LivelloEvento livello;
   final int partecipantiMancanti;
   final String contatto;
   final String creatoreId;
@@ -20,6 +23,7 @@ class Evento {
     required this.id,
     required this.titolo,
     required this.orario,
+    required this.dataOra,
     required this.descrizione,
     required this.luogo,
     required this.categoria,
@@ -32,19 +36,22 @@ class Evento {
 
   // 1. Trasforma i dati scaricati dal Database in un Oggetto Flutter
   factory Evento.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
-    GeoPoint geo =
+    final data = doc.data() as Map<String, dynamic>;
+    final geo =
         data['coordinate'] ??
         const GeoPoint(0, 0); // GeoPoint è come Firebase salva le coordinate
+    final dataOraFirebase = data['dataOra'];
+
     return Evento(
       id: doc.id,
       titolo: data['titolo'] ?? '',
       orario: data['orario'] ?? '',
+      dataOra: dataOraFirebase is Timestamp ? dataOraFirebase.toDate() : null,
       descrizione: data['descrizione'] ?? '',
       luogo: data['luogo'] ?? '',
-      categoria: CategoriaSport.daNome(data['categoria']?.toString()),
+      categoria: CategoriaSport.daCodice(data['categoria']?.toString()),
       coordinate: LatLng(geo.latitude, geo.longitude),
-      livello: data['livello'] ?? 'Amatoriale',
+      livello: LivelloEvento.daCodice(data['livello']?.toString()),
       partecipantiMancanti: data['partecipantiMancanti'] ?? 1,
       contatto: data['contatto'] ?? '',
       creatoreId: data['creatoreId'] ?? '',
@@ -56,11 +63,12 @@ class Evento {
     return {
       'titolo': titolo,
       'orario': orario,
+      if (dataOra != null) 'dataOra': Timestamp.fromDate(dataOra!),
       'descrizione': descrizione,
       'luogo': luogo,
-      'categoria': categoria.nome,
+      'categoria': categoria.codice,
       'coordinate': GeoPoint(coordinate.latitude, coordinate.longitude),
-      'livello': livello,
+      'livello': livello.codice,
       'partecipantiMancanti': partecipantiMancanti,
       'contatto': contatto,
       'creatoreId': creatoreId,

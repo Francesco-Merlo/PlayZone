@@ -70,7 +70,7 @@ class _MyAppState extends State<MyApp> {
             return HomePage(onLocaleChanged: _changeLocale);
           }
 
-          return const AuthPage();
+          return AuthPage(onLocaleChanged: _changeLocale);
         },
       ),
     );

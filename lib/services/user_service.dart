@@ -5,7 +5,7 @@ class UtenteFirebase {
   final String email;
   final String username;
   final String fotoProfilo;
-  final String bio; // <-- NUOVO
+  final String bio;
   final int eventiCreati;
   final int eventiPartecipati;
 
@@ -67,7 +67,8 @@ class UserService {
         'username': 'Giocatore_${uid.substring(0, 5)}',
         'fotoProfilo':
             'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png',
-        'bio': 'Appassionato di sport!',
+        // Il testo predefinito viene tradotto nell'interfaccia e non salvato.
+        'bio': '',
         'eventiCreati': 0,
         'eventiPartecipati': 0,
       });
@@ -85,7 +86,6 @@ class UserService {
     await _db.collection('utenti').doc(uid).update({'username': nuovoUsername});
   }
 
-  // --- NUOVE FUNZIONI ---
   Future<void> aggiornaFotoProfilo(String uid, String url) async {
     await _db.collection('utenti').doc(uid).update({'fotoProfilo': url});
   }
