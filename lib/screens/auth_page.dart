@@ -6,6 +6,7 @@ import '../services/user_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/firebase_auth.dart';
 import '../widgets/language_menu_button.dart';
+import '../widgets/app_logo.dart';
 
 class AuthPage extends StatefulWidget {
   final ValueChanged<Locale> onLocaleChanged;
@@ -255,11 +256,9 @@ class _AuthPageState extends State<AuthPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.sports_esports_outlined,
-                              size: 96,
-                              color: AppTheme.primaryColor,
-                            ),
+                            // Riutilizzo lo stesso widget per mantenere il logo coerente
+                            // sia durante il caricamento sia nella schermata di accesso.
+                            const AppLogo(size: 96, animated: true),
                             const SizedBox(height: 16),
                             Text(
                               l10n.appTitle,
