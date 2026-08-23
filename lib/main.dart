@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,15 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'screens/auth_page.dart';
 import 'screens/home_page.dart';
+import 'theme/app_theme.dart';
+import 'widgets/app_logo.dart';
 import 'widgets/firebase_auth.dart';
 import 'widgets/firebase_core.dart';
 
 Future<void> main() async {
-  // Firebase deve essere inizializzato prima di avviare l'interfaccia.
+  // Aspetto l'inizializzazione di Firebase prima di avviare l'interfaccia.
   WidgetsFlutterBinding.ensureInitialized();
+
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // ProviderScope rende disponibili i provider Riverpod in tutta l'app.
+  // ProviderScope permette di utilizzare Riverpod in tutta l'applicazione.
   runApp(const ProviderScope(child: MyApp()));
 }
 
@@ -25,12 +29,12 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  // Se rimane null viene usata la lingua impostata sul dispositivo.
+  // Se il valore rimane null viene utilizzata la lingua del dispositivo.
   Locale? _selectedLocale;
 
   void _changeLocale(Locale locale) {
     setState(() {
-      // Il rebuild di MaterialApp applica subito la nuova lingua.
+      // Il rebuild di MaterialApp applica subito la lingua selezionata.
       _selectedLocale = locale;
     });
   }
@@ -39,13 +43,14 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       locale: _selectedLocale,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.gamingTheme,
 
-      // Delegati e lingue supportate vengono generati a partire dai file ARB.
+      // Queste impostazioni vengono generate a partire dai file ARB.
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: (locale, supportedLocales) {
-        // Provo a usare la lingua del dispositivo, se e' tra quelle disponibili.
         if (locale != null) {
           for (final supportedLocale in supportedLocales) {
             if (supportedLocale.languageCode == locale.languageCode) {
@@ -54,25 +59,51 @@ class _MyAppState extends State<MyApp> {
           }
         }
 
-        // Per dispositivi con una lingua non supportata parto dall'italiano.
+        // Uso l'italiano quando la lingua del dispositivo non è supportata.
         return const Locale('it');
       },
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: StreamBuilder(
-        // La schermata iniziale cambia in base allo stato dell'autenticazione.
-        stream: Auth().authStateChanges,
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            return HomePage(onLocaleChanged: _changeLocale);
-          }
 
-          return AuthPage(onLocaleChanged: _changeLocale);
-        },
-      ),
+      home: AuthGate(onLocaleChanged: _changeLocale),
+    );
+  }
+}
+
+class AuthGate extends StatelessWidget {
+  final ValueChanged<Locale> onLocaleChanged;
+
+  const AuthGate({super.key, required this.onLocaleChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    // Lo stream aggiorna automaticamente la schermata quando cambia
+    // lo stato di autenticazione dell'utente.
+    return StreamBuilder<User?>(
+      stream: Auth().authStateChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: AppLogo(size: 100, animated: true)),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text(
+                'Errore durante il controllo dell’autenticazione.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.redAccent),
+              ),
+            ),
+          );
+        }
+
+        if (snapshot.data != null) {
+          return HomePage(onLocaleChanged: onLocaleChanged);
+        }
+
+        return AuthPage(onLocaleChanged: onLocaleChanged);
+      },
     );
   }
 }
