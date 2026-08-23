@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart'; // 📦 IMPORTANTE: Il nuovo pacchetto
-import 'package:latlong2/latlong.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+
 import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 
@@ -16,117 +17,229 @@ class MappaTab extends StatelessWidget {
     required this.eventi,
   });
 
+  Marker _buildEventMarker(BuildContext context, Evento evento) {
+    final categoria = evento.categoria;
+
+    return Marker(
+      point: evento.coordinate,
+      width: 48,
+      height: 48,
+      child: Tooltip(
+        message: evento.titolo,
+        child: Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: categoria.colore.withValues(alpha: 0.35),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Material(
+            color: categoria.colore,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              // Al tocco mostro un riepilogo senza cambiare la logica della mappa.
+              onTap: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        Icon(categoria.icona, color: categoria.colore),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                evento.titolo,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                evento.luogo,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppTheme.mutedTextColor,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+              customBorder: const CircleBorder(),
+              child: Icon(categoria.icona, color: Colors.white, size: 24),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Marker _buildUserMarker(LatLng posizione) {
+    return Marker(
+      point: posizione,
+      width: 54,
+      height: 54,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: AppTheme.accentColor.withValues(alpha: 0.2),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.accentColor.withValues(alpha: 0.35),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppTheme.accentColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.my_location_rounded,
+            color: AppTheme.secondaryColor,
+            size: 22,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Centro della mappa
+    // Se la posizione non è disponibile uso Roma come punto iniziale.
     final center = posizioneAttuale != null
         ? LatLng(posizioneAttuale!.latitude, posizioneAttuale!.longitude)
         : const LatLng(41.9028, 12.4964);
 
-    // 1. Prepariamo in anticipo la lista dei marker SOLO per gli eventi
-    final List<Marker> eventMarkers = eventi.map((evento) {
-      final categoria = evento.categoria;
+    // Creo i marker una sola volta durante questo build.
+    final eventMarkers = eventi
+        .map((evento) {
+          return _buildEventMarker(context, evento);
+        })
+        .toList(growable: false);
 
-      return Marker(
-        point: evento.coordinate,
-        width: 45,
-        height: 45,
-        child: GestureDetector(
-          onTap: () {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  evento.titolo,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                backgroundColor: categoria.colore,
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              color: categoria.colore,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black45,
-                  blurRadius: 4,
-                  offset: Offset(0, 3),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: FlutterMap(
+          options: MapOptions(initialCenter: center, initialZoom: 14),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.playzone',
             ),
-            child: Icon(categoria.icona, color: Colors.white, size: 24),
-          ),
-        ),
-      );
-    }).toList();
 
-    return FlutterMap(
-      options: MapOptions(initialCenter: center, initialZoom: 14.0),
-      children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.example.playzone',
-        ),
+            // Il marker dell'utente rimane separato dai gruppi degli eventi.
+            if (posizioneAttuale != null)
+              MarkerLayer(markers: [_buildUserMarker(center)]),
 
-        // 2. LIVELLO MARKER NORMALE (Per la tua posizione: NON SI RAGGRUPPA MAI)
-        if (posizioneAttuale != null)
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: center,
-                width: 60,
-                height: 60,
-                child: const Icon(
-                  Icons.my_location,
-                  color: Colors.blueAccent,
-                  size: 35,
-                ),
+            MarkerClusterLayerWidget(
+              options: MarkerClusterLayerOptions(
+                maxClusterRadius: 45,
+                size: const Size(48, 48),
+                alignment: Alignment.center,
+                maxZoom: 16,
+                markers: eventMarkers,
+                builder: (context, markers) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        markers.length.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
+            ),
 
-        // 3. LIVELLO CLUSTER (Per gli eventi: SI RAGGRUPPANO!)
-        MarkerClusterLayerWidget(
-          options: MarkerClusterLayerOptions(
-            maxClusterRadius: 45, // Distanza in cui i marker si attraggono
-            size: const Size(45, 45), // Grandezza del cerchietto del cluster
-            alignment: Alignment.center,
-            maxZoom: 16, // Zoom massimo a cui si esplodono i cluster
-            markers: eventMarkers,
-            builder: (context, markers) {
-              // Grafica del pallino che raggruppa
-              return Container(
+            // Questo piccolo indicatore permette di capire subito
+            // quanti eventi sono visibili con il filtro attuale.
+            Positioned(
+              top: 12,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.primaryColor,
-                  border: Border.all(color: Colors.white, width: 2.5),
+                  color: AppTheme.surfaceColor.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Colors.black45,
-                      blurRadius: 5,
+                      color: Colors.black26,
+                      blurRadius: 8,
                       offset: Offset(0, 3),
                     ),
                   ],
                 ),
-                child: Center(
-                  child: Text(
-                    markers.length.toString(), // Numero di eventi nel gruppo
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.sports_soccer_rounded,
+                      color: AppTheme.primaryColor,
+                      size: 18,
                     ),
-                  ),
+                    const SizedBox(width: 7),
+                    Text(
+                      eventi.length.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

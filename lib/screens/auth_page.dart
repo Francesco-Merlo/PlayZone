@@ -276,13 +276,34 @@ class _AuthPageState extends State<AuthPage> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
-                              _isLogin
-                                  ? l10n.authLoginSubtitle
-                                  : l10n.authRegisterSubtitle,
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 16,
+                            // AnimatedSwitcher rende più fluido il passaggio
+                            // tra la modalità di accesso e quella di registrazione.
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              transitionBuilder: (child, animation) {
+                                final offsetAnimation = Tween<Offset>(
+                                  begin: const Offset(0, 0.15),
+                                  end: Offset.zero,
+                                ).animate(animation);
+
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: offsetAnimation,
+                                    child: child,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                _isLogin
+                                    ? l10n.authLoginSubtitle
+                                    : l10n.authRegisterSubtitle,
+                                key: ValueKey<bool>(_isLogin),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppTheme.mutedTextColor,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 48),

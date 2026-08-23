@@ -12,6 +12,7 @@ import '../tabs/lista_eventi_tab.dart';
 import '../tabs/mappa_tab.dart';
 import '../tabs/profilo_tab.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/crea_evento_dialog.dart';
 import '../widgets/dettaglio_evento.dart';
 import '../widgets/language_menu_button.dart';
@@ -36,10 +37,10 @@ class HomePage extends ConsumerWidget {
   void _apriDettagli(BuildContext context, Evento evento) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.secondaryColor,
+      backgroundColor: AppTheme.surfaceColor,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (context) {
         return DettaglioEventoBottomSheet(evento: evento, user: user);
@@ -63,12 +64,11 @@ class HomePage extends ConsumerWidget {
   ) {
     final l10n = context.l10n;
 
-    return Container(
-      height: 50,
-      margin: const EdgeInsets.only(top: 8, bottom: 8),
+    return SizedBox(
+      height: 58,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         itemCount: _categorieFiltro.length,
         itemBuilder: (context, index) {
           final categoria = _categorieFiltro[index];
@@ -77,20 +77,27 @@ class HomePage extends ConsumerWidget {
           return Padding(
             padding: const EdgeInsets.only(right: 10),
             child: ChoiceChip(
-              label: Text(
-                categoria.etichetta(l10n),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.black : Colors.white,
-                ),
+              avatar: Icon(
+                categoria.icona,
+                size: 17,
+                color: isSelected ? Colors.white : categoria.colore,
               ),
+              label: Text(categoria.etichetta(l10n)),
               selected: isSelected,
               selectedColor: AppTheme.primaryColor,
-              backgroundColor: Colors.grey.shade900,
+              backgroundColor: AppTheme.surfaceColor,
               showCheckmark: false,
+              side: BorderSide(
+                color: isSelected
+                    ? AppTheme.primaryColor
+                    : Colors.white.withValues(alpha: 0.08),
+              ),
+              labelStyle: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: Colors.transparent),
+                borderRadius: BorderRadius.circular(16),
               ),
               onSelected: (selected) {
                 if (selected) {
@@ -109,21 +116,26 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // watch ricostruisce la schermata quando AppState cambia.
     final stato = ref.watch(appProvider);
-
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: AppTheme.secondaryColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.secondaryColor,
-        elevation: 0,
-        title: Text(
-          l10n.appTitle,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            letterSpacing: 1.5,
-          ),
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            // Uso lo stesso logo della pagina di autenticazione,
+            // ma senza animazione perché si trova nella barra superiore.
+            const AppLogo(size: 36),
+            const SizedBox(width: 10),
+            Text(
+              l10n.appTitle,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
         ),
         actions: [
           LanguageMenuButton(onLocaleChanged: onLocaleChanged),
@@ -131,21 +143,32 @@ class HomePage extends ConsumerWidget {
             IconButton(
               tooltip: l10n.logoutAction,
               onPressed: _esci,
-              icon: const Icon(Icons.logout, color: Colors.redAccent),
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: AppTheme.dangerColor,
+              ),
             ),
+          const SizedBox(width: 4),
         ],
       ),
       body: stato.caricamentoPosizione
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : StreamBuilder<List<Evento>>(
               stream: _eventService.getEventiInTempoReale(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: AppTheme.primaryColor,
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l10n.unexpectedError,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppTheme.dangerColor),
+                      ),
                     ),
                   );
                 }
@@ -153,8 +176,7 @@ class HomePage extends ConsumerWidget {
                 final tuttiEventi = snapshot.data ?? [];
                 final posizione = stato.posizioneAttuale;
 
-                // Manteniamo solo gli eventi vicini e appartenenti
-                // alla categoria scelta dall'utente.
+                // Applico i filtri solamente ai dati ricevuti da Firebase.
                 final eventiFiltrati = tuttiEventi.where((evento) {
                   var isVicino = true;
 
@@ -208,37 +230,54 @@ class HomePage extends ConsumerWidget {
                 _apriDialogAggiungiEvento(context);
               },
               backgroundColor: AppTheme.primaryColor,
-              icon: const Icon(Icons.add, color: Colors.white),
+              foregroundColor: Colors.white,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              icon: const Icon(Icons.add_rounded),
               label: Text(
                 l10n.createEvent,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             )
           : null,
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.black,
-        selectedItemColor: AppTheme.primaryColor,
-        unselectedItemColor: Colors.grey.shade700,
-        currentIndex: stato.indiceSelezionato,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: stato.indiceSelezionato,
+        height: 72,
+        backgroundColor: AppTheme.surfaceColor,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppTheme.primaryColor.withValues(alpha: 0.22),
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (index) {
           ref.read(appProvider.notifier).cambiaIndice(index);
         },
-        // Anche le etichette della navigazione arrivano dai file ARB.
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.map_rounded),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.map_outlined),
+            selectedIcon: const Icon(
+              Icons.map_rounded,
+              color: AppTheme.primaryColor,
+            ),
             label: l10n.mapTab,
           ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.sports_soccer_rounded),
+          NavigationDestination(
+            icon: const Icon(Icons.sports_soccer_outlined),
+            selectedIcon: const Icon(
+              Icons.sports_soccer_rounded,
+              color: AppTheme.primaryColor,
+            ),
             label: l10n.eventsTab,
           ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_rounded),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(
+              Icons.person_rounded,
+              color: AppTheme.primaryColor,
+            ),
             label: l10n.profileTab,
           ),
         ],
