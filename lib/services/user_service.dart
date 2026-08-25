@@ -56,7 +56,10 @@ class UtenteFirebase {
 }
 
 class UserService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  UserService({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _db;
 
   Future<void> creaProfiloSeNonEsiste(String uid, String email) async {
     final docRef = _db.collection('utenti').doc(uid);

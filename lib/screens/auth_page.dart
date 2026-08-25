@@ -90,10 +90,20 @@ class _AuthPageState extends State<AuthPage> {
 
     try {
       if (_isLogin) {
-        await _auth.signInWithEmailAndPassword(
+        final credential = await _auth.signInWithEmailAndPassword(
           email: email,
           password: password,
         );
+
+        // Se una vecchia registrazione si era interrotta, il login ripristina
+        // il documento profilo senza creare duplicati.
+        final user = credential.user;
+        if (user != null) {
+          await _userService.creaProfiloSeNonEsiste(
+            user.uid,
+            user.email ?? email,
+          );
+        }
       } else {
         final credential = await _auth.createUserWithEmailAndPassword(
           email: email,

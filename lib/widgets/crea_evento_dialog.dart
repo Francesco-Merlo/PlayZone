@@ -9,7 +9,7 @@ import '../models/event_level.dart';
 import '../models/sport_category.dart';
 import '../models/sport_event.dart';
 import '../providers/app_provider.dart';
-import '../services/event_service.dart';
+import '../providers/data_providers.dart';
 import '../theme/app_theme.dart';
 
 class CreaEventoDialog extends ConsumerStatefulWidget {
@@ -35,8 +35,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
   LivelloEvento _livelloSelezionato = LivelloEvento.amatoriale;
   DateTime? _dataOraSelezionata;
   bool _isLoading = false;
-
-  final EventService _eventService = EventService();
 
   @override
   void dispose() {
@@ -119,7 +117,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
         creatoreId: widget.user?.uid ?? 'anonymous',
       );
 
-      await _eventService.creaEvento(nuovoEvento);
+      await ref.read(eventServiceProvider).creaEvento(nuovoEvento);
 
       if (!mounted) {
         return;

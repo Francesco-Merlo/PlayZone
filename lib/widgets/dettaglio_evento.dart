@@ -7,15 +7,14 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/localization_extensions.dart';
 import '../models/sport_event.dart';
 import '../providers/app_provider.dart';
-import '../services/event_service.dart';
+import '../providers/data_providers.dart';
 import '../theme/app_theme.dart';
 
 class DettaglioEventoBottomSheet extends ConsumerWidget {
   final Evento evento;
   final User? user;
-  final EventService _eventService = EventService();
 
-  DettaglioEventoBottomSheet({
+  const DettaglioEventoBottomSheet({
     super.key,
     required this.evento,
     required this.user,
@@ -124,7 +123,7 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
             width: double.infinity,
             height: 50,
             child: isCreatore
-                ? _buildPulsanteElimina(context)
+                ? _buildPulsanteElimina(context, ref)
                 : _buildPulsanteContatto(context),
           ),
         ],
@@ -132,7 +131,7 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
     );
   }
 
-  Widget _buildPulsanteElimina(BuildContext context) {
+  Widget _buildPulsanteElimina(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
 
     return ElevatedButton.icon(
@@ -184,7 +183,7 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
           return;
         }
 
-        await _eventService.eliminaEvento(evento.id);
+        await ref.read(eventServiceProvider).eliminaEvento(evento.id);
 
         if (!context.mounted) {
           return;

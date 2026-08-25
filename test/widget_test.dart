@@ -4,6 +4,7 @@ import 'package:playzone/l10n/generated/app_localizations.dart';
 import 'package:playzone/l10n/localization_extensions.dart';
 import 'package:playzone/models/event_level.dart';
 import 'package:playzone/models/sport_category.dart';
+import 'package:playzone/providers/app_provider.dart';
 
 void main() {
   testWidgets('carica le traduzioni italiane', (tester) async {
@@ -64,5 +65,19 @@ void main() {
     expect(CategoriaSport.daCodice('Pallavolo'), CategoriaSport.pallavolo);
     expect(LivelloEvento.daCodice('Principiante'), LivelloEvento.principiante);
     expect(LivelloEvento.daCodice('Competitivo'), LivelloEvento.competitivo);
+  });
+
+  test('copyWith modifica solo la parte richiesta dello stato', () {
+    const statoIniziale = AppState(
+      indiceSelezionato: 1,
+      caricamentoPosizione: false,
+      filtroCategoria: CategoriaSport.tennis,
+    );
+
+    final statoAggiornato = statoIniziale.copyWith(indiceSelezionato: 2);
+
+    expect(statoAggiornato.indiceSelezionato, 2);
+    expect(statoAggiornato.caricamentoPosizione, isFalse);
+    expect(statoAggiornato.filtroCategoria, CategoriaSport.tennis);
   });
 }

@@ -1,29 +1,31 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/localization_extensions.dart';
-import '../models/sport_event.dart';
-import '../services/event_service.dart';
-import '../services/user_service.dart';
+import '../providers/data_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dettaglio_evento.dart';
 
-class ProfiloTab extends StatefulWidget {
+class ProfiloTab extends ConsumerStatefulWidget {
   final User? user;
   final VoidCallback onLogout;
+  final bool isActive;
 
-  const ProfiloTab({super.key, required this.user, required this.onLogout});
+  const ProfiloTab({
+    super.key,
+    required this.user,
+    required this.onLogout,
+    required this.isActive,
+  });
 
   @override
-  State<ProfiloTab> createState() => _ProfiloTabState();
+  ConsumerState<ProfiloTab> createState() => _ProfiloTabState();
 }
 
-class _ProfiloTabState extends State<ProfiloTab> {
-  final UserService _userService = UserService();
-  final EventService _eventService = EventService();
+class _ProfiloTabState extends ConsumerState<ProfiloTab> {
   bool _caricamentoFoto = false;
 
   void _mostraSceltaFoto() {
@@ -96,15 +98,21 @@ class _ProfiloTabState extends State<ProfiloTab> {
     setState(() => _caricamentoFoto = true);
 
     try {
-      final file = File(image.path);
       final fileName = 'profili/${widget.user!.uid}.jpg';
       final storageRef = FirebaseStorage.instance.ref().child(fileName);
 
-      await storageRef.putFile(file);
+      // putData funziona sia su mobile sia sul Web, a differenza di dart:io.
+      final bytes = await image.readAsBytes();
+      await storageRef.putData(
+        bytes,
+        SettableMetadata(contentType: image.mimeType ?? 'image/jpeg'),
+      );
 
       final downloadUrl = await storageRef.getDownloadURL();
 
-      await _userService.aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
+      await ref
+          .read(userServiceProvider)
+          .aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -164,10 +172,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
           ElevatedButton(
             onPressed: () async {
               if (nomeCtrl.text.trim().isNotEmpty) {
-                await _userService.aggiornaUsername(
-                  widget.user!.uid,
-                  nomeCtrl.text.trim(),
-                );
+                await ref
+                    .read(userServiceProvider)
+                    .aggiornaUsername(widget.user!.uid, nomeCtrl.text.trim());
               }
               if (context.mounted) {
                 Navigator.pop(context);
@@ -213,10 +220,9 @@ class _ProfiloTabState extends State<ProfiloTab> {
           ),
           ElevatedButton(
             onPressed: () async {
-              await _userService.aggiornaBio(
-                widget.user!.uid,
-                bioCtrl.text.trim(),
-              );
+              await ref
+                  .read(userServiceProvider)
+                  .aggiornaBio(widget.user!.uid, bioCtrl.text.trim());
               if (context.mounted) {
                 Navigator.pop(context);
               }
@@ -231,31 +237,24 @@ class _ProfiloTabState extends State<ProfiloTab> {
   }
 
   Widget _buildImeiEventi() {
-    return StreamBuilder<List<Evento>>(
-      stream: _eventService.getEventiInTempoReale(),
-      builder: (context, snapshot) {
-        final l10n = context.l10n;
+    final eventiAsync = ref.watch(eventiUtenteProvider(widget.user!.uid));
+    final l10n = context.l10n;
 
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryColor),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              l10n.eventsLoadingError,
-              style: const TextStyle(color: Colors.redAccent),
-            ),
-          );
-        }
-
-        final tuttiEventi = snapshot.data ?? [];
-        final mieiEventi = tuttiEventi
-            .where((evento) => evento.creatoreId == widget.user!.uid)
-            .toList();
-
+    return eventiAsync.when(
+      loading: () {
+        return const Center(
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
+        );
+      },
+      error: (error, stackTrace) {
+        return Center(
+          child: Text(
+            l10n.eventsLoadingError,
+            style: const TextStyle(color: Colors.redAccent),
+          ),
+        );
+      },
+      data: (mieiEventi) {
         if (mieiEventi.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(20),
@@ -341,26 +340,28 @@ class _ProfiloTabState extends State<ProfiloTab> {
       return Center(child: Text(l10n.userNotFound));
     }
 
-    return StreamBuilder<UtenteFirebase?>(
-      stream: _userService.getProfiloStream(widget.user!.uid),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryColor),
-          );
-        }
+    // IndexedStack conserva la scheda, ma i listener partono solo quando serve.
+    if (!widget.isActive) {
+      return const SizedBox.shrink();
+    }
 
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              l10n.profileLoadingError,
-              style: const TextStyle(color: Colors.redAccent),
-            ),
-          );
-        }
+    final profiloAsync = ref.watch(profiloUtenteProvider(widget.user!.uid));
 
-        final profilo = snapshot.data;
-
+    return profiloAsync.when(
+      loading: () {
+        return const Center(
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
+        );
+      },
+      error: (error, stackTrace) {
+        return Center(
+          child: Text(
+            l10n.profileLoadingError,
+            style: const TextStyle(color: Colors.redAccent),
+          ),
+        );
+      },
+      data: (profilo) {
         if (profilo == null) {
           return Center(
             child: Text(

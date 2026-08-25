@@ -2,18 +2,46 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/sport_event.dart';
 
 class EventService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  EventService({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
 
-  // Ascolta gli eventi in tempo reale! Se qualcuno crea un evento, appare subito sulla tua mappa.
-  Stream<List<Evento>> getEventiInTempoReale() {
+  final FirebaseFirestore _db;
+
+  // Un limite evita di scaricare l'intero archivio a ogni nuovo collegamento.
+  // Quando gli eventi cresceranno, questo metodo potra' essere paginato.
+  Stream<List<Evento>> getEventiInTempoReale({int limite = 200}) {
     return _db
         .collection('eventi')
         .orderBy('timestamp', descending: true)
+        .limit(limite)
         .snapshots()
         .map(
           (snapshot) =>
               snapshot.docs.map((doc) => Evento.fromFirestore(doc)).toList(),
         );
+  }
+
+  Stream<List<Evento>> getEventiCreatiDa(String uid, {int limite = 50}) {
+    return _db
+        .collection('eventi')
+        .where('creatoreId', isEqualTo: uid)
+        .limit(limite)
+        .snapshots()
+        .map((snapshot) {
+          final eventi = snapshot.docs
+              .map((doc) => Evento.fromFirestore(doc))
+              .toList();
+
+          // Ordinare pochi risultati sul dispositivo evita un indice Firestore
+          // aggiuntivo per la schermata del profilo.
+          eventi.sort((a, b) {
+            final dataA = a.dataOra ?? DateTime.fromMillisecondsSinceEpoch(0);
+            final dataB = b.dataOra ?? DateTime.fromMillisecondsSinceEpoch(0);
+            return dataB.compareTo(dataA);
+          });
+
+          return eventi;
+        });
   }
 
   // Carica un nuovo evento nel database

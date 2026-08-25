@@ -7,7 +7,7 @@ import '../l10n/localization_extensions.dart';
 import '../models/sport_category.dart';
 import '../models/sport_event.dart';
 import '../providers/app_provider.dart';
-import '../services/event_service.dart';
+import '../providers/data_providers.dart';
 import '../tabs/lista_eventi_tab.dart';
 import '../tabs/mappa_tab.dart';
 import '../tabs/profilo_tab.dart';
@@ -24,7 +24,6 @@ class HomePage extends ConsumerWidget {
   HomePage({super.key, required this.onLocaleChanged});
 
   final user = FirebaseAuth.instance.currentUser;
-  final EventService _eventService = EventService();
 
   // Gli eventi oltre i 30 km non vengono mostrati nella mappa e nella lista.
   final double _raggioAzioneMetri = 30000;
@@ -116,6 +115,7 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // watch ricostruisce la schermata quando AppState cambia.
     final stato = ref.watch(appProvider);
+    final eventiAsync = ref.watch(eventiProvider);
     final l10n = context.l10n;
 
     return Scaffold(
@@ -153,27 +153,23 @@ class HomePage extends ConsumerWidget {
       ),
       body: stato.caricamentoPosizione
           ? const Center(child: CircularProgressIndicator())
-          : StreamBuilder<List<Evento>>(
-              stream: _eventService.getEventiInTempoReale(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.unexpectedError,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppTheme.dangerColor),
-                      ),
+          : eventiAsync.when(
+              loading: () {
+                return const Center(child: CircularProgressIndicator());
+              },
+              error: (error, stackTrace) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      l10n.unexpectedError,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppTheme.dangerColor),
                     ),
-                  );
-                }
-
-                final tuttiEventi = snapshot.data ?? [];
+                  ),
+                );
+              },
+              data: (tuttiEventi) {
                 final posizione = stato.posizioneAttuale;
 
                 // Applico i filtri solamente ai dati ricevuti da Firebase.
@@ -216,7 +212,11 @@ class HomePage extends ConsumerWidget {
                               _apriDettagli(context, evento);
                             },
                           ),
-                          ProfiloTab(user: user, onLogout: _esci),
+                          ProfiloTab(
+                            user: user,
+                            onLogout: _esci,
+                            isActive: stato.indiceSelezionato == 2,
+                          ),
                         ],
                       ),
                     ),
