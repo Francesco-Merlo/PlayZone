@@ -3,9 +3,8 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/sport_category.dart';
 
-// Contiene tutti i dati globali utilizzati nelle schermate dell'app.
-// I campi sono final perché con Riverpod lo stato non viene modificato
-// direttamente: ogni cambiamento produce una nuova copia di AppState.
+// Scheda aperta, filtro e posizione restano disponibili quando cambio schermata.
+// Ogni modifica crea un nuovo stato, senza cambiare quello precedente.
 class AppState {
   final int indiceSelezionato;
   final Position? posizioneAttuale;
@@ -36,9 +35,7 @@ class AppState {
   }
 }
 
-// Il Notifier contiene le operazioni che possono modificare AppState.
-// Quando assegniamo un nuovo valore a "state", Riverpod aggiorna
-// automaticamente i widget che stanno ascoltando appProvider.
+// Qui aggiorno lo stato; Riverpod avvisa le schermate che lo stanno usando.
 class AppNotifier extends Notifier<AppState> {
   @override
   AppState build() {
@@ -102,7 +99,5 @@ class AppNotifier extends Notifier<AppState> {
   }
 }
 
-// Questo è il punto di accesso allo stato dalle schermate:
-// ref.watch(appProvider) ascolta i cambiamenti;
-// ref.read(appProvider.notifier) richiama i metodi di AppNotifier.
+// Punto di accesso usato dalle schermate per leggere e aggiornare lo stato.
 final appProvider = NotifierProvider<AppNotifier, AppState>(AppNotifier.new);

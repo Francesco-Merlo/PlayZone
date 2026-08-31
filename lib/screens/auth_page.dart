@@ -1,30 +1,27 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/localization_extensions.dart';
-import '../services/user_service.dart';
+import '../providers/data_providers.dart';
 import '../theme/app_theme.dart';
-import '../widgets/firebase_auth.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/app_logo.dart';
 
-class AuthPage extends StatefulWidget {
+class AuthPage extends ConsumerStatefulWidget {
   final ValueChanged<Locale> onLocaleChanged;
 
   const AuthPage({super.key, required this.onLocaleChanged});
 
   @override
-  State<AuthPage> createState() => _AuthPageState();
+  ConsumerState<AuthPage> createState() => _AuthPageState();
 }
 
-class _AuthPageState extends State<AuthPage> {
+class _AuthPageState extends ConsumerState<AuthPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-
-  final Auth _auth = Auth();
-  final UserService _userService = UserService();
 
   bool _isLogin = true;
   bool _isLoading = false;
@@ -84,13 +81,16 @@ class _AuthPageState extends State<AuthPage> {
     // BuildContext se la schermata viene sostituita dopo l'accesso.
     final l10n = context.l10n;
     final email = _emailController.text.trim();
+    // Tengo i servizi prima degli await: il login puo' chiudere questa pagina.
+    final authService = ref.read(authServiceProvider);
+    final userService = ref.read(userServiceProvider);
 
     // Non faccio trim sulla password perché anche gli spazi possono farne parte.
     final password = _passwordController.text;
 
     try {
       if (_isLogin) {
-        final credential = await _auth.signInWithEmailAndPassword(
+        final credential = await authService.signInWithEmailAndPassword(
           email: email,
           password: password,
         );
@@ -99,13 +99,13 @@ class _AuthPageState extends State<AuthPage> {
         // il documento profilo senza creare duplicati.
         final user = credential.user;
         if (user != null) {
-          await _userService.creaProfiloSeNonEsiste(
+          await userService.creaProfiloSeNonEsiste(
             user.uid,
             user.email ?? email,
           );
         }
       } else {
-        final credential = await _auth.createUserWithEmailAndPassword(
+        final credential = await authService.createUserWithEmailAndPassword(
           email: email,
           password: password,
         );
@@ -116,15 +116,13 @@ class _AuthPageState extends State<AuthPage> {
           throw StateError('Firebase non ha restituito il nuovo utente.');
         }
 
-        // La password resta in Firebase Authentication.
-        // In Firestore salviamo solamente i dati pubblici del profilo.
-        await _userService.creaProfiloSeNonEsiste(
-          user.uid,
-          user.email ?? email,
-        );
+        // La password resta in Authentication; in Firestore salvo i dati del profilo.
+        await userService.creaProfiloSeNonEsiste(user.uid, user.email ?? email);
       }
     } on FirebaseAuthException catch (error) {
-      _showError(_getAuthErrorMessage(error.code));
+      if (mounted) {
+        _showError(_getAuthErrorMessage(error.code));
+      }
     } on FirebaseException {
       // I messaggi restituiti da Firebase non seguono la lingua dell'app.
       _showError(l10n.databaseUpdateError);

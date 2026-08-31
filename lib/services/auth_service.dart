@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-class Auth {
-  Auth({FirebaseAuth? firebaseAuth})
+// Raccolgo qui le operazioni di accesso, senza legarle alle schermate.
+class AuthService {
+  AuthService({FirebaseAuth? firebaseAuth})
     : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
 
   final FirebaseAuth _firebaseAuth;

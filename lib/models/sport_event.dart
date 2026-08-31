@@ -13,7 +13,6 @@ class Evento {
   final String luogo;
   final CategoriaSport categoria;
   final LatLng coordinate;
-  // Campi per la relazione:
   final LivelloEvento livello;
   final int partecipantiMancanti;
   final String contatto;
@@ -34,31 +33,79 @@ class Evento {
     required this.creatoreId,
   });
 
-  // 1. Trasforma i dati scaricati dal Database in un Oggetto Flutter
-  factory Evento.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
-    final geo =
-        data['coordinate'] ??
-        const GeoPoint(0, 0); // GeoPoint è come Firebase salva le coordinate
-    final dataOraFirebase = data['dataOra'];
+  // Converto il documento in un evento prima di passarlo alle schermate.
+  factory Evento.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data();
+    if (data == null) {
+      throw FormatException('Il documento evento "${doc.id}" non esiste.');
+    }
+    return Evento.fromMap(data, doc.id);
+  }
+
+  factory Evento.fromMap(Map<String, dynamic> data, String documentId) {
+    final creatoreId = _leggiTesto(data['creatoreId']);
+    if (documentId.trim().isEmpty || creatoreId.trim().isEmpty) {
+      throw const FormatException('Evento o creatore senza identificativo.');
+    }
+
+    // Coordinate mancanti o errate non devono diventare una posizione inventata.
+    final geo = data['coordinate'];
+    if (geo is! GeoPoint ||
+        !geo.latitude.isFinite ||
+        !geo.longitude.isFinite ||
+        geo.latitude < -90 ||
+        geo.latitude > 90 ||
+        geo.longitude < -180 ||
+        geo.longitude > 180) {
+      throw FormatException(
+        'Coordinate non valide per l\'evento "$documentId".',
+      );
+    }
 
     return Evento(
-      id: doc.id,
-      titolo: data['titolo'] ?? '',
-      orario: data['orario'] ?? '',
-      dataOra: dataOraFirebase is Timestamp ? dataOraFirebase.toDate() : null,
-      descrizione: data['descrizione'] ?? '',
-      luogo: data['luogo'] ?? '',
-      categoria: CategoriaSport.daCodice(data['categoria']?.toString()),
+      id: documentId,
+      titolo: _leggiTesto(data['titolo']),
+      orario: _leggiTesto(data['orario']),
+      dataOra: _leggiDataOra(data['dataOra']),
+      descrizione: _leggiTesto(data['descrizione']),
+      luogo: _leggiTesto(data['luogo']),
+      categoria: CategoriaSport.daCodice(_leggiTesto(data['categoria'])),
       coordinate: LatLng(geo.latitude, geo.longitude),
-      livello: LivelloEvento.daCodice(data['livello']?.toString()),
-      partecipantiMancanti: data['partecipantiMancanti'] ?? 1,
-      contatto: data['contatto'] ?? '',
-      creatoreId: data['creatoreId'] ?? '',
+      livello: LivelloEvento.daCodice(_leggiTesto(data['livello'])),
+      partecipantiMancanti: _leggiPartecipanti(data['partecipantiMancanti']),
+      contatto: _leggiTesto(data['contatto']),
+      creatoreId: creatoreId,
     );
   }
 
-  // 2. Trasforma l'oggetto Flutter in dati da salvare sul Database
+  static String _leggiTesto(Object? valore) {
+    return valore is String ? valore : '';
+  }
+
+  static int _leggiPartecipanti(Object? valore) {
+    final numero = switch (valore) {
+      num numero => numero,
+      String testo => num.tryParse(testo),
+      _ => null,
+    };
+
+    // Leggo anche "3" e 3.0, ma mantengo il valore predefinito per dati non validi.
+    if (numero == null || !numero.isFinite || numero < 0 || numero % 1 != 0) {
+      return 1;
+    }
+    return numero.toInt();
+  }
+
+  static DateTime? _leggiDataOra(Object? valore) {
+    return switch (valore) {
+      Timestamp data => data.toDate(),
+      DateTime data => data,
+      String data => DateTime.tryParse(data),
+      _ => null,
+    };
+  }
+
+  // In scrittura mantengo i tipi e i codici gia' usati dai documenti esistenti.
   Map<String, dynamic> toMap() {
     return {
       'titolo': titolo,

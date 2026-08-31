@@ -34,6 +34,7 @@ extension LivelloEventoLocalization on LivelloEvento {
   }
 }
 
+// Adatto data e ora al fuso locale e alla lingua dell'app.
 String formattaDataOra(BuildContext context, DateTime dataOra) {
   final materialL10n = MaterialLocalizations.of(context);
   final dataLocale = dataOra.toLocal();

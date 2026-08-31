@@ -17,6 +17,7 @@ enum CategoriaSport {
   final IconData icona;
   final Color colore;
 
+  // "Tutti" serve per i filtri, non come categoria di un nuovo evento.
   static List<CategoriaSport> get selezionabili => values
       .where((categoria) => categoria != CategoriaSport.tutti)
       .toList(growable: false);

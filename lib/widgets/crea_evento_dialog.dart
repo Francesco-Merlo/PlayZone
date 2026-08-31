@@ -54,6 +54,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
     ).showSnackBar(SnackBar(content: Text(testo), backgroundColor: colore));
   }
 
+  // Controllo i campi, ricavo la posizione e salvo l'annuncio.
   Future<void> _pubblica() async {
     final l10n = context.l10n;
     final partecipantiMancanti = int.tryParse(_mancantiCtrl.text.trim());
@@ -179,6 +180,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       return;
     }
 
+    // Salvo la nuova scelta solo dopo la conferma di data e ora.
     final dataOra = DateTime(
       data.year,
       data.month,

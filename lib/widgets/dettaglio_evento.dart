@@ -21,7 +21,7 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
   });
 
   String _calcolaDistanza(BuildContext context, WidgetRef ref) {
-    // La posizione viene letta da Riverpod solo quando si apre il dettaglio.
+    // Uso la posizione gia' gestita dal provider per calcolare la distanza.
     final posizioneAttuale = ref.read(appProvider).posizioneAttuale;
 
     if (posizioneAttuale == null) {
@@ -131,6 +131,7 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
     );
   }
 
+  // L'autore deve confermare prima di eliminare l'annuncio.
   Widget _buildPulsanteElimina(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
 

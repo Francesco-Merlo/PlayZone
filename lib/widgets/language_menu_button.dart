@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/localization_extensions.dart';
 
+// Inoltra la lingua scelta a MyApp, che la applica a tutta l'app.
 class LanguageMenuButton extends StatelessWidget {
   final ValueChanged<Locale> onLocaleChanged;
 

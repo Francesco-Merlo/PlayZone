@@ -44,7 +44,7 @@ class MappaTab extends StatelessWidget {
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              // Al tocco mostro un riepilogo senza cambiare la logica della mappa.
+              // Mostro un riepilogo dell'evento senza lasciare la mappa.
               onTap: () {
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
@@ -157,6 +157,7 @@ class MappaTab extends StatelessWidget {
             if (posizioneAttuale != null)
               MarkerLayer(markers: [_buildUserMarker(center)]),
 
+            // Raggruppo gli eventi vicini per non sovrapporre i segnaposto.
             MarkerClusterLayerWidget(
               options: MarkerClusterLayerOptions(
                 maxClusterRadius: 45,
@@ -193,8 +194,7 @@ class MappaTab extends StatelessWidget {
               ),
             ),
 
-            // Questo piccolo indicatore permette di capire subito
-            // quanti eventi sono visibili con il filtro attuale.
+            // Il conteggio segue gli eventi rimasti dopo i filtri.
             Positioned(
               top: 12,
               right: 12,

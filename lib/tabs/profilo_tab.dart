@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/localization_extensions.dart';
@@ -86,33 +85,32 @@ class _ProfiloTabState extends ConsumerState<ProfiloTab> {
   }
 
   Future<void> _caricaFoto(ImageSource sorgente) async {
-    final l10n = context.l10n;
-    final picker = ImagePicker();
-
-    final image = await picker.pickImage(source: sorgente, imageQuality: 50);
-
-    if (image == null || widget.user == null || !mounted) {
+    final user = widget.user;
+    if (_caricamentoFoto || user == null) {
       return;
     }
 
+    final l10n = context.l10n;
+    final picker = ImagePicker();
+    final storageService = ref.read(storageServiceProvider);
+    final userService = ref.read(userServiceProvider);
     setState(() => _caricamentoFoto = true);
 
     try {
-      final fileName = 'profili/${widget.user!.uid}.jpg';
-      final storageRef = FirebaseStorage.instance.ref().child(fileName);
+      final image = await picker.pickImage(source: sorgente, imageQuality: 50);
+      if (image == null || !mounted) {
+        return;
+      }
 
-      // putData funziona sia su mobile sia sul Web, a differenza di dart:io.
+      // Carico prima l'immagine; nel profilo salvo il link restituito dal servizio.
       final bytes = await image.readAsBytes();
-      await storageRef.putData(
+      final downloadUrl = await storageService.caricaFotoProfilo(
+        user.uid,
         bytes,
-        SettableMetadata(contentType: image.mimeType ?? 'image/jpeg'),
+        contentType: image.mimeType,
       );
 
-      final downloadUrl = await storageRef.getDownloadURL();
-
-      await ref
-          .read(userServiceProvider)
-          .aggiornaFotoProfilo(widget.user!.uid, downloadUrl);
+      await userService.aggiornaFotoProfilo(user.uid, downloadUrl);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

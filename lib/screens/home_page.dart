@@ -20,17 +20,20 @@ import '../widgets/language_menu_button.dart';
 class HomePage extends ConsumerWidget {
   // La callback arriva da MyApp, che conserva la lingua scelta.
   final ValueChanged<Locale> onLocaleChanged;
+  final User user;
 
-  HomePage({super.key, required this.onLocaleChanged});
-
-  final user = FirebaseAuth.instance.currentUser;
+  const HomePage({
+    super.key,
+    required this.user,
+    required this.onLocaleChanged,
+  });
 
   // Gli eventi oltre i 30 km non vengono mostrati nella mappa e nella lista.
   final double _raggioAzioneMetri = 30000;
   final List<CategoriaSport> _categorieFiltro = CategoriaSport.values;
 
-  Future<void> _esci() async {
-    await FirebaseAuth.instance.signOut();
+  Future<void> _esci(WidgetRef ref) async {
+    await ref.read(authServiceProvider).signOut();
   }
 
   void _apriDettagli(BuildContext context, Evento evento) {
@@ -142,7 +145,7 @@ class HomePage extends ConsumerWidget {
           if (stato.indiceSelezionato == 2)
             IconButton(
               tooltip: l10n.logoutAction,
-              onPressed: _esci,
+              onPressed: () => _esci(ref),
               icon: const Icon(
                 Icons.logout_rounded,
                 color: AppTheme.dangerColor,
@@ -172,7 +175,7 @@ class HomePage extends ConsumerWidget {
               data: (tuttiEventi) {
                 final posizione = stato.posizioneAttuale;
 
-                // Applico i filtri solamente ai dati ricevuti da Firebase.
+                // Mappa e lista usano gli stessi filtri sugli eventi gia' caricati.
                 final eventiFiltrati = tuttiEventi.where((evento) {
                   var isVicino = true;
 
@@ -199,6 +202,7 @@ class HomePage extends ConsumerWidget {
                     if (stato.indiceSelezionato < 2)
                       _buildBarraFiltri(context, ref, stato),
                     Expanded(
+                      // Mantengo le schede montate quando cambio sezione.
                       child: IndexedStack(
                         index: stato.indiceSelezionato,
                         children: [
@@ -214,7 +218,7 @@ class HomePage extends ConsumerWidget {
                           ),
                           ProfiloTab(
                             user: user,
-                            onLogout: _esci,
+                            onLogout: () => _esci(ref),
                             isActive: stato.indiceSelezionato == 2,
                           ),
                         ],

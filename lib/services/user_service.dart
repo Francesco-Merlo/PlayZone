@@ -1,59 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class UtenteFirebase {
-  final String uid;
-  final String email;
-  final String username;
-  final String fotoProfilo;
-  final String bio;
-  final int eventiCreati;
-  final int eventiPartecipati;
-
-  UtenteFirebase({
-    required this.uid,
-    required this.email,
-    required this.username,
-    required this.fotoProfilo,
-    required this.bio,
-    required this.eventiCreati,
-    required this.eventiPartecipati,
-  });
-
-  factory UtenteFirebase.fromMap(Map<String, dynamic> map, String documentId) {
-    T leggiCampo<T>(String nome) {
-      final valore = map[nome];
-
-      if (valore is T) {
-        return valore;
-      }
-
-      throw FormatException(
-        'Il campo "$nome" manca oppure non è del tipo corretto.',
-      );
-    }
-
-    return UtenteFirebase(
-      uid: documentId,
-      email: leggiCampo<String>('email'),
-      username: leggiCampo<String>('username'),
-      fotoProfilo: leggiCampo<String>('fotoProfilo'),
-      bio: leggiCampo<String>('bio'),
-      eventiCreati: leggiCampo<int>('eventiCreati'),
-      eventiPartecipati: leggiCampo<int>('eventiPartecipati'),
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'email': email,
-      'username': username,
-      'fotoProfilo': fotoProfilo,
-      'bio': bio,
-      'eventiCreati': eventiCreati,
-      'eventiPartecipati': eventiPartecipati,
-    };
-  }
-}
+import '../models/user_profile.dart';
 
 class UserService {
   UserService({FirebaseFirestore? firestore})
@@ -61,6 +8,7 @@ class UserService {
 
   final FirebaseFirestore _db;
 
+  // Recupero anche le registrazioni incomplete, senza sovrascrivere un profilo esistente.
   Future<void> creaProfiloSeNonEsiste(String uid, String email) async {
     final docRef = _db.collection('utenti').doc(uid);
     final docSnap = await docRef.get();
@@ -78,10 +26,14 @@ class UserService {
     }
   }
 
-  Stream<UtenteFirebase?> getProfiloStream(String uid) {
+  // Lo stream permette al profilo di aggiornarsi dopo ogni modifica salvata.
+  Stream<Utente?> getProfiloStream(String uid) {
     return _db.collection('utenti').doc(uid).snapshots().map((snapshot) {
-      if (!snapshot.exists || snapshot.data() == null) return null;
-      return UtenteFirebase.fromMap(snapshot.data()!, snapshot.id);
+      final dati = snapshot.data();
+      if (dati == null) {
+        return null;
+      }
+      return Utente.fromMap(dati, snapshot.id);
     });
   }
 

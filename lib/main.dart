@@ -1,14 +1,14 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'l10n/generated/app_localizations.dart';
+import 'l10n/localization_extensions.dart';
+import 'providers/data_providers.dart';
 import 'screens/auth_page.dart';
 import 'screens/home_page.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_logo.dart';
-import 'widgets/firebase_auth.dart';
 import 'widgets/firebase_core.dart';
 
 Future<void> main() async {
@@ -68,42 +68,41 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-class AuthGate extends StatelessWidget {
+// Sceglie tra login e home in base alla sessione attiva.
+class AuthGate extends ConsumerWidget {
   final ValueChanged<Locale> onLocaleChanged;
 
   const AuthGate({super.key, required this.onLocaleChanged});
 
   @override
-  Widget build(BuildContext context) {
-    // Lo stream aggiorna automaticamente la schermata quando cambia
-    // lo stato di autenticazione dell'utente.
-    return StreamBuilder<User?>(
-      stream: Auth().authStateChanges,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Il provider mantiene lo stesso ascolto anche quando cambia la lingua.
+    return ref
+        .watch(authStateProvider)
+        .when(
+          loading: () => const Scaffold(
             body: Center(child: AppLogo(size: 100, animated: true)),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return const Scaffold(
+          ),
+          error: (error, stackTrace) => Scaffold(
             body: Center(
               child: Text(
-                'Errore durante il controllo dell’autenticazione.',
+                context.l10n.authGenericError,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.redAccent),
+                style: const TextStyle(color: Colors.redAccent),
               ),
             ),
-          );
-        }
+          ),
+          data: (user) {
+            if (user != null) {
+              return HomePage(
+                key: ValueKey(user.uid),
+                user: user,
+                onLocaleChanged: onLocaleChanged,
+              );
+            }
 
-        if (snapshot.data != null) {
-          return HomePage(onLocaleChanged: onLocaleChanged);
-        }
-
-        return AuthPage(onLocaleChanged: onLocaleChanged);
-      },
-    );
+            return AuthPage(onLocaleChanged: onLocaleChanged);
+          },
+        );
   }
 }

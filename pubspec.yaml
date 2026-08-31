@@ -30,6 +30,8 @@ dependencies:
   share_plus: ^13.1.0
 
 dev_dependencies:
+  # Firestore in memoria per i test, senza usare il database reale.
+  fake_cloud_firestore: ^4.2.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

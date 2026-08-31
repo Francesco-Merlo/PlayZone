@@ -4,6 +4,7 @@ import '../l10n/localization_extensions.dart';
 import '../models/sport_event.dart';
 import '../theme/app_theme.dart';
 
+// Riceve gli eventi gia' filtrati e lascia alla home l'apertura del dettaglio.
 class ListaEventiTab extends StatelessWidget {
   final List<Evento> eventi;
   final ValueChanged<Evento> onTapEvento;

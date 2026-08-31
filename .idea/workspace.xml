@@ -9,20 +9,29 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app">
       <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/l10n/localization_extensions.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/localization_extensions.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/models/sport_category.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_category.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/models/sport_event.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_event.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/providers/app_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/app_provider.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/providers/data_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/data_providers.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screens/auth_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/auth_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screens/home_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/home_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/services/user_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/user_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/lista_eventi_tab.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/mappa_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/firebase_auth.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/widgets/language_menu_button.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/language_menu_button.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/playzone.iml" beforeDir="false" afterPath="$PROJECT_DIR$/playzone.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/widget_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/widget_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,7 +39,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="180" />
+    <option name="cachedIndexableFilesCount" value="181" />
     <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileEditorManager">
@@ -177,8 +186,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.25134.95" />
-        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.25134.95" />
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.27258.48" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.27258.48" />
       </set>
     </attachedChunks>
   </component>
@@ -247,7 +256,9 @@
       <workItem from="1787581345820" duration="365000" />
       <workItem from="1787581757110" duration="3329000" />
       <workItem from="1787587473329" duration="91000" />
-      <workItem from="1787671390819" duration="3093000" />
+      <workItem from="1787671390819" duration="4414000" />
+      <workItem from="1787679233374" duration="390000" />
+      <workItem from="1788191046712" duration="3618000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -361,7 +372,15 @@
       <option name="project" value="LOCAL" />
       <updated>1787327596870</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app">
+      <option name="closed" value="true" />
+      <created>1787676582236</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1787676582236</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -431,7 +450,8 @@
     <MESSAGE value="refactor: migliorie in 'models'&#10;Implementata e migliorato il modello in modo da essere più ottimizzato. &#10;&#10;Da adesso si ha una divisione migliore e per fare una modifica basta toccare un solo file.&#10;Se io volessi aggiungere un nuovo sport basta andare in sport_category.dart" />
     <MESSAGE value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
     <MESSAGE value="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione." />
-    <option name="LAST_COMMIT_MESSAGE" value="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione." />
+    <MESSAGE value="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
