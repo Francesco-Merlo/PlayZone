@@ -38,7 +38,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
 
   @override
   void dispose() {
-    // I controller vengono eliminati quando il dialogo viene chiuso.
     _titoloCtrl.dispose();
     _orarioCtrl.dispose();
     _luogoCtrl.dispose();
@@ -54,7 +53,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
     ).showSnackBar(SnackBar(content: Text(testo), backgroundColor: colore));
   }
 
-  // Controllo i campi, ricavo la posizione e salvo l'annuncio.
   Future<void> _pubblica() async {
     final l10n = context.l10n;
     final partecipantiMancanti = int.tryParse(_mancantiCtrl.text.trim());
@@ -88,8 +86,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
           return;
         }
 
-        // Se l'indirizzo non viene riconosciuto usiamo la posizione corrente
-        // come riferimento, senza bloccare la pubblicazione dell'annuncio.
         final posizioneAttuale = ref.read(appProvider).posizioneAttuale;
 
         coordinateFinali = posizioneAttuale != null
@@ -105,7 +101,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       final nuovoEvento = Evento(
         id: '',
         titolo: _titoloCtrl.text.trim(),
-        // Manteniamo anche il testo per le versioni precedenti dell'app.
         orario: _orarioCtrl.text,
         dataOra: _dataOraSelezionata,
         descrizione: _descCtrl.text.trim(),
@@ -125,7 +120,9 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       }
 
       final messenger = ScaffoldMessenger.of(context);
+
       Navigator.pop(context);
+
       messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.eventPublished),
@@ -142,6 +139,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
 
   Future<void> _selezionaDataEOra() async {
     final adesso = DateTime.now();
+
     final data = await showDatePicker(
       context: context,
       initialDate: _dataOraSelezionata ?? adesso,
@@ -180,7 +178,6 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       return;
     }
 
-    // Salvo la nuova scelta solo dopo la conferma di data e ora.
     final dataOra = DateTime(
       data.year,
       data.month,
@@ -201,6 +198,7 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
 
     return AlertDialog(
       backgroundColor: AppTheme.secondaryColor,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppTheme.primaryColor, width: 1),
@@ -212,99 +210,118 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
           fontWeight: FontWeight.bold,
         ),
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _titoloCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(labelText: l10n.eventTitleLabel),
-            ),
-            TextField(
-              controller: _luogoCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(labelText: l10n.eventPlaceLabel),
-            ),
-            TextField(
-              controller: _orarioCtrl,
-              readOnly: true,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                labelText: l10n.eventDateTimeLabel,
-                prefixIcon: const Icon(
-                  Icons.calendar_month,
-                  color: AppTheme.primaryColor,
-                ),
+      content: SizedBox(
+        width: 480,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _titoloCtrl,
+                textInputAction: TextInputAction.next,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(labelText: l10n.eventTitleLabel),
               ),
-              onTap: _selezionaDataEOra,
-            ),
-            TextField(
-              controller: _descCtrl,
-              maxLines: 3,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                labelText: l10n.eventDescriptionLabel,
+              const SizedBox(height: 12),
+              TextField(
+                controller: _luogoCtrl,
+                textInputAction: TextInputAction.next,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(labelText: l10n.eventPlaceLabel),
               ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<LivelloEvento>(
-                    dropdownColor: Colors.black,
-                    initialValue: _livelloSelezionato,
-                    decoration: InputDecoration(labelText: l10n.levelLabel),
-                    style: const TextStyle(color: Colors.white),
-                    items: LivelloEvento.values.map((livello) {
-                      return DropdownMenuItem(
-                        value: livello,
-                        child: Text(livello.etichetta(l10n)),
-                      );
-                    }).toList(),
-                    onChanged: (livello) {
-                      if (livello != null) {
-                        setState(() => _livelloSelezionato = livello);
-                      }
-                    },
+              const SizedBox(height: 12),
+              TextField(
+                controller: _orarioCtrl,
+                readOnly: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: l10n.eventDateTimeLabel,
+                  prefixIcon: const Icon(
+                    Icons.calendar_month,
+                    color: AppTheme.primaryColor,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _mancantiCtrl,
-                    keyboardType: TextInputType.number,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      labelText: l10n.missingPlayersLabel,
-                    ),
-                  ),
+                onTap: _selezionaDataEOra,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _descCtrl,
+                maxLines: 3,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: l10n.eventDescriptionLabel,
                 ),
-              ],
-            ),
-            TextField(
-              controller: _contattoCtrl,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(labelText: l10n.contactLabel),
-            ),
-            DropdownButtonFormField<CategoriaSport>(
-              dropdownColor: Colors.black,
-              initialValue: _categoriaSelezionata,
-              decoration: InputDecoration(labelText: l10n.categoryLabel),
-              style: const TextStyle(color: Colors.white),
-              items: CategoriaSport.selezionabili.map((categoria) {
-                return DropdownMenuItem(
-                  value: categoria,
-                  child: Text(categoria.etichetta(l10n)),
-                );
-              }).toList(),
-              onChanged: (categoria) {
-                if (categoria != null) {
-                  setState(() => _categoriaSelezionata = categoria);
-                }
-              },
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+
+              // I campi sono disposti verticalmente per evitare
+              // l'errore RenderIntrinsicWidth di AlertDialog sul Web.
+              DropdownButtonFormField<LivelloEvento>(
+                initialValue: _livelloSelezionato,
+                isExpanded: true,
+                dropdownColor: Colors.black,
+                decoration: InputDecoration(labelText: l10n.levelLabel),
+                style: const TextStyle(color: Colors.white),
+                items: LivelloEvento.values.map((livello) {
+                  return DropdownMenuItem(
+                    value: livello,
+                    child: Text(livello.etichetta(l10n)),
+                  );
+                }).toList(),
+                onChanged: _isLoading
+                    ? null
+                    : (livello) {
+                        if (livello != null) {
+                          setState(() {
+                            _livelloSelezionato = livello;
+                          });
+                        }
+                      },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _mancantiCtrl,
+                enabled: !_isLoading,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: l10n.missingPlayersLabel,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _contattoCtrl,
+                enabled: !_isLoading,
+                textInputAction: TextInputAction.next,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(labelText: l10n.contactLabel),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<CategoriaSport>(
+                initialValue: _categoriaSelezionata,
+                isExpanded: true,
+                dropdownColor: Colors.black,
+                decoration: InputDecoration(labelText: l10n.categoryLabel),
+                style: const TextStyle(color: Colors.white),
+                items: CategoriaSport.selezionabili.map((categoria) {
+                  return DropdownMenuItem(
+                    value: categoria,
+                    child: Text(categoria.etichetta(l10n)),
+                  );
+                }).toList(),
+                onChanged: _isLoading
+                    ? null
+                    : (categoria) {
+                        if (categoria != null) {
+                          setState(() {
+                            _categoriaSelezionata = categoria;
+                          });
+                        }
+                      },
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -315,12 +332,18 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
             style: const TextStyle(color: Colors.grey),
           ),
         ),
-        _isLoading
-            ? const CircularProgressIndicator(color: AppTheme.primaryColor)
-            : ElevatedButton(
-                onPressed: _pubblica,
-                child: Text(l10n.publishNow),
-              ),
+        ElevatedButton(
+          onPressed: _isLoading ? null : _pubblica,
+          child: _isLoading
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(l10n.publishNow),
+        ),
       ],
     );
   }
