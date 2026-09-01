@@ -1,0 +1,149 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autenticato() {
+      return request.auth != null;
+    }
+
+    function profiloProprio(uid) {
+      return autenticato() && request.auth.uid == uid;
+    }
+
+    match /utenti/{uid} {
+      allow read: if profiloProprio(uid);
+
+      allow create: if profiloProprio(uid)
+        && request.resource.data.keys().hasOnly([
+          'email',
+          'username',
+          'fotoProfilo',
+          'bio',
+          'eventiCreati',
+          'eventiPartecipati'
+        ]);
+
+      // Dal profilo possono cambiare soltanto i campi modificabili dall'utente.
+      allow update: if profiloProprio(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'username',
+          'fotoProfilo',
+          'bio'
+        ]);
+    }
+
+    match /eventi/{idEvento} {
+      allow get: if autenticato();
+      allow list: if autenticato() && request.query.limit <= 200;
+
+      allow create: if autenticato()
+        && request.resource.data.keys().hasAll([
+          'titolo',
+          'orario',
+          'dataOra',
+          'descrizione',
+          'luogo',
+          'categoria',
+          'coordinate',
+          'livello',
+          'partecipantiMancanti',
+          'postiTotali',
+          'partecipantiIds',
+          'contatto',
+          'creatoreId',
+          'timestamp'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'titolo',
+          'orario',
+          'dataOra',
+          'descrizione',
+          'luogo',
+          'categoria',
+          'coordinate',
+          'livello',
+          'partecipantiMancanti',
+          'postiTotali',
+          'partecipantiIds',
+          'contatto',
+          'creatoreId',
+          'timestamp'
+        ])
+        && request.resource.data.creatoreId == request.auth.uid
+        && request.resource.data.titolo is string
+        && request.resource.data.dataOra is timestamp
+        && request.resource.data.dataOra > request.time
+        && request.resource.data.coordinate is latlng
+        && request.resource.data.partecipantiMancanti is int
+        && request.resource.data.postiTotali is int
+        && request.resource.data.postiTotali > 0
+        && request.resource.data.partecipantiMancanti
+          == request.resource.data.postiTotali
+        && request.resource.data.partecipantiIds is list
+        && request.resource.data.partecipantiIds.size() == 0
+        && request.resource.data.timestamp == request.time;
+
+      allow delete: if autenticato()
+        && resource.data.creatoreId == request.auth.uid;
+
+      // In aggiornamento non possono essere modificati i dati dell'annuncio.
+      allow update: if autenticato()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'partecipantiIds',
+          'partecipantiMancanti',
+          'postiTotali'
+        ])
+        && partecipazioneCoerente()
+        && (ingressoValido() || uscitaValida());
+
+      function partecipantiPrecedenti() {
+        return resource.data.get('partecipantiIds', []);
+      }
+
+      function postiPrecedenti() {
+        return resource.data.get(
+          'postiTotali',
+          resource.data.partecipantiMancanti + partecipantiPrecedenti().size()
+        );
+      }
+
+      function partecipazioneCoerente() {
+        return request.resource.data.partecipantiIds is list
+          && request.resource.data.partecipantiMancanti is int
+          && request.resource.data.postiTotali is int
+          && request.resource.data.postiTotali == postiPrecedenti()
+          && request.resource.data.partecipantiMancanti >= 0
+          && request.resource.data.partecipantiMancanti
+            == request.resource.data.postiTotali
+              - request.resource.data.partecipantiIds.size();
+      }
+
+      function ingressoValido() {
+        return resource.data.dataOra > request.time
+          && resource.data.creatoreId != request.auth.uid
+          && resource.data.partecipantiMancanti > 0
+          && !partecipantiPrecedenti().hasAny([request.auth.uid])
+          && request.resource.data.partecipantiIds.hasAll(
+            partecipantiPrecedenti()
+          )
+          && request.resource.data.partecipantiIds.hasAny([request.auth.uid])
+          && request.resource.data.partecipantiIds.size()
+            == partecipantiPrecedenti().size() + 1
+          && request.resource.data.partecipantiMancanti
+            == resource.data.partecipantiMancanti - 1;
+      }
+
+      function uscitaValida() {
+        return partecipantiPrecedenti().hasAny([request.auth.uid])
+          && !request.resource.data.partecipantiIds.hasAny([request.auth.uid])
+          && partecipantiPrecedenti().hasAll(
+            request.resource.data.partecipantiIds
+          )
+          && request.resource.data.partecipantiIds.size() + 1
+            == partecipantiPrecedenti().size()
+          && request.resource.data.partecipantiMancanti
+            == resource.data.partecipantiMancanti + 1;
+      }
+    }
+  }
+}

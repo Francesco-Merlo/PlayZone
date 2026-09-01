@@ -15,6 +15,8 @@ class Evento {
   final LatLng coordinate;
   final LivelloEvento livello;
   final int partecipantiMancanti;
+  final int postiTotali;
+  final List<String> partecipantiIds;
   final String contatto;
   final String creatoreId;
 
@@ -29,6 +31,8 @@ class Evento {
     required this.coordinate,
     required this.livello,
     required this.partecipantiMancanti,
+    required this.postiTotali,
+    required this.partecipantiIds,
     required this.contatto,
     required this.creatoreId,
   });
@@ -62,6 +66,15 @@ class Evento {
       );
     }
 
+    final partecipantiIds = _leggiPartecipantiIds(data['partecipantiIds']);
+    final partecipantiMancanti = _leggiPartecipanti(
+      data['partecipantiMancanti'],
+    );
+    final postiTotali = _leggiPostiTotali(
+      data['postiTotali'],
+      partecipantiMancanti + partecipantiIds.length,
+    );
+
     return Evento(
       id: documentId,
       titolo: _leggiTesto(data['titolo']),
@@ -72,7 +85,11 @@ class Evento {
       categoria: CategoriaSport.daCodice(_leggiTesto(data['categoria'])),
       coordinate: LatLng(geo.latitude, geo.longitude),
       livello: LivelloEvento.daCodice(_leggiTesto(data['livello'])),
-      partecipantiMancanti: _leggiPartecipanti(data['partecipantiMancanti']),
+      partecipantiMancanti: partecipantiMancanti > postiTotali
+          ? postiTotali
+          : partecipantiMancanti,
+      postiTotali: postiTotali,
+      partecipantiIds: partecipantiIds,
       contatto: _leggiTesto(data['contatto']),
       creatoreId: creatoreId,
     );
@@ -96,6 +113,33 @@ class Evento {
     return numero.toInt();
   }
 
+  static int _leggiPostiTotali(Object? valore, int valorePredefinito) {
+    final numero = switch (valore) {
+      num numero => numero,
+      String testo => num.tryParse(testo),
+      _ => null,
+    };
+
+    if (numero == null || !numero.isFinite || numero < 1 || numero % 1 != 0) {
+      return valorePredefinito < 1 ? 1 : valorePredefinito;
+    }
+    return numero.toInt();
+  }
+
+  static List<String> _leggiPartecipantiIds(Object? valore) {
+    if (valore is! Iterable) {
+      return const [];
+    }
+
+    // Il set evita duplicati nei documenti creati con versioni precedenti.
+    return valore
+        .whereType<String>()
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+  }
+
   static DateTime? _leggiDataOra(Object? valore) {
     return switch (valore) {
       Timestamp data => data.toDate(),
@@ -110,6 +154,12 @@ class Evento {
     return dataOra?.isAfter(riferimento) ?? false;
   }
 
+  bool partecipa(String uid) {
+    return partecipantiIds.contains(uid);
+  }
+
+  bool get completo => partecipantiMancanti == 0;
+
   // In scrittura mantengo i tipi e i codici gia' usati dai documenti esistenti.
   Map<String, dynamic> toMap() {
     return {
@@ -122,6 +172,8 @@ class Evento {
       'coordinate': GeoPoint(coordinate.latitude, coordinate.longitude),
       'livello': livello.codice,
       'partecipantiMancanti': partecipantiMancanti,
+      'postiTotali': postiTotali,
+      'partecipantiIds': partecipantiIds,
       'contatto': contatto,
       'creatoreId': creatoreId,
       'timestamp':

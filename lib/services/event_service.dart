@@ -4,6 +4,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/sport_event.dart';
 
+enum EsitoPartecipazione {
+  aggiunto,
+  rimosso,
+  giaPartecipante,
+  nonPartecipante,
+  eventoCompleto,
+  eventoScaduto,
+  eventoNonTrovato,
+  creatoreEvento,
+}
+
 class EventService {
   EventService({FirebaseFirestore? firestore})
     : _db = firestore ?? FirebaseFirestore.instance;
@@ -97,6 +108,33 @@ class EventService {
         });
   }
 
+  Stream<Evento?> getEvento(String idEvento) {
+    return _db.collection('eventi').doc(idEvento).snapshots().map((snapshot) {
+      if (!snapshot.exists) {
+        return null;
+      }
+      return Evento.fromFirestore(snapshot);
+    });
+  }
+
+  Stream<List<Evento>> getEventiPartecipatiDa(String uid, {int limite = 50}) {
+    return _db
+        .collection('eventi')
+        .where('partecipantiIds', arrayContains: uid)
+        .limit(limite)
+        .snapshots()
+        .map((snapshot) {
+          final eventi = snapshot.docs
+              .map((doc) => Evento.fromFirestore(doc))
+              .toList();
+          final dataMinima = DateTime.fromMillisecondsSinceEpoch(0);
+          eventi.sort((a, b) {
+            return (b.dataOra ?? dataMinima).compareTo(a.dataOra ?? dataMinima);
+          });
+          return eventi;
+        });
+  }
+
   // Firestore assegna l'ID al nuovo annuncio.
   Future<void> creaEvento(Evento evento) async {
     await _db.collection('eventi').add(evento.toMap());
@@ -104,5 +142,71 @@ class EventService {
 
   Future<void> eliminaEvento(String idEvento) async {
     await _db.collection('eventi').doc(idEvento).delete();
+  }
+
+  Future<EsitoPartecipazione> partecipaEvento(String idEvento, String uid) {
+    return _aggiornaPartecipazione(idEvento, uid, partecipa: true);
+  }
+
+  Future<EsitoPartecipazione> lasciaEvento(String idEvento, String uid) {
+    return _aggiornaPartecipazione(idEvento, uid, partecipa: false);
+  }
+
+  Future<EsitoPartecipazione> _aggiornaPartecipazione(
+    String idEvento,
+    String uid, {
+    required bool partecipa,
+  }) {
+    final riferimento = _db.collection('eventi').doc(idEvento);
+
+    // La transazione mantiene coerenti elenco e posti anche con piu' richieste insieme.
+    return _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(riferimento);
+      if (!snapshot.exists) {
+        return EsitoPartecipazione.eventoNonTrovato;
+      }
+
+      final evento = Evento.fromFirestore(snapshot);
+      if (evento.creatoreId == uid) {
+        return EsitoPartecipazione.creatoreEvento;
+      }
+
+      final giaPresente = evento.partecipa(uid);
+      if (partecipa && giaPresente) {
+        return EsitoPartecipazione.giaPartecipante;
+      }
+      if (!partecipa && !giaPresente) {
+        return EsitoPartecipazione.nonPartecipante;
+      }
+
+      if (partecipa && !evento.isAttivoA(DateTime.now())) {
+        return EsitoPartecipazione.eventoScaduto;
+      }
+      if (partecipa && evento.completo) {
+        return EsitoPartecipazione.eventoCompleto;
+      }
+
+      final partecipanti = [...evento.partecipantiIds];
+      if (partecipa) {
+        partecipanti.add(uid);
+      } else {
+        partecipanti.remove(uid);
+      }
+
+      transaction.update(riferimento, {
+        'partecipantiIds': partecipanti,
+        'partecipantiMancanti': partecipa
+            ? evento.partecipantiMancanti - 1
+            : evento.partecipantiMancanti < evento.postiTotali
+            ? evento.partecipantiMancanti + 1
+            : evento.postiTotali,
+        // Questo campo viene aggiunto anche agli eventi creati prima della modifica.
+        'postiTotali': evento.postiTotali,
+      });
+
+      return partecipa
+          ? EsitoPartecipazione.aggiunto
+          : EsitoPartecipazione.rimosso;
+    });
   }
 }

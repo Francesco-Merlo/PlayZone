@@ -27,6 +27,14 @@ final eventiProvider = StreamProvider.autoDispose<List<Evento>>((ref) {
   return ref.watch(eventServiceProvider).getEventiInTempoReale();
 });
 
+// Il dettaglio resta aggiornato mentre altri utenti occupano o liberano un posto.
+final eventoProvider = StreamProvider.autoDispose.family<Evento?, String>((
+  ref,
+  idEvento,
+) {
+  return ref.watch(eventServiceProvider).getEvento(idEvento);
+});
+
 // I provider del profilo si chiudono quando la scheda non viene piu' osservata.
 final profiloUtenteProvider = StreamProvider.autoDispose
     .family<Utente?, String>((ref, uid) {
@@ -36,4 +44,9 @@ final profiloUtenteProvider = StreamProvider.autoDispose
 final eventiUtenteProvider = StreamProvider.autoDispose
     .family<List<Evento>, String>((ref, uid) {
       return ref.watch(eventServiceProvider).getEventiCreatiDa(uid);
+    });
+
+final eventiPartecipatiProvider = StreamProvider.autoDispose
+    .family<List<Evento>, String>((ref, uid) {
+      return ref.watch(eventServiceProvider).getEventiPartecipatiDa(uid);
     });

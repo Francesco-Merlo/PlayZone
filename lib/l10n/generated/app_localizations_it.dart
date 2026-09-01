@@ -220,6 +220,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noPublishedEvents => 'Non hai ancora pubblicato nessun evento.';
 
   @override
+  String get noJoinedEvents => 'Non stai partecipando a nessun evento.';
+
+  @override
   String get userNotFound => 'Utente non trovato';
 
   @override
@@ -237,6 +240,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get myAnnouncements => 'I MIEI ANNUNCI';
+
+  @override
+  String get myParticipations => 'LE MIE PARTECIPAZIONI';
 
   @override
   String get logoutAction => 'ESCI DALL’ACCOUNT';
@@ -300,6 +306,43 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventExpired => 'Questo evento è già terminato.';
+
+  @override
+  String get signInToJoin => 'ACCEDI PER PARTECIPARE';
+
+  @override
+  String get joinEventButton => 'PARTECIPA';
+
+  @override
+  String get leaveEventButton => 'ANNULLA PARTECIPAZIONE';
+
+  @override
+  String get eventFullButton => 'EVENTO AL COMPLETO';
+
+  @override
+  String get eventJoined => 'Partecipazione confermata!';
+
+  @override
+  String get eventLeft => 'Partecipazione annullata.';
+
+  @override
+  String get eventAlreadyJoined => 'Stai già partecipando a questo evento.';
+
+  @override
+  String get eventNotJoined => 'Non risulti tra i partecipanti.';
+
+  @override
+  String get eventFull => 'Non ci sono più posti disponibili.';
+
+  @override
+  String get eventUnavailable => 'Questo evento non è più disponibile.';
+
+  @override
+  String get creatorCannotJoin => 'Sei già l’organizzatore di questo evento.';
+
+  @override
+  String get participationError =>
+      'Non è stato possibile aggiornare la partecipazione.';
 
   @override
   String distanceMeters(int distance) {

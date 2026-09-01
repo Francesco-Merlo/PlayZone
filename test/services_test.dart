@@ -151,6 +151,111 @@ void main() {
     });
   });
 
+  group('Partecipazione agli eventi', () {
+    Future<void> creaEventoPartecipabile({
+      String id = 'partita',
+      int posti = 2,
+      DateTime? dataOra,
+    }) {
+      return firestore.collection('eventi').doc(id).set({
+        'creatoreId': 'organizzatore',
+        'coordinate': const GeoPoint(38.67, 16.01),
+        'dataOra': Timestamp.fromDate(
+          dataOra ?? DateTime.now().add(const Duration(days: 1)),
+        ),
+        'partecipantiMancanti': posti,
+        'postiTotali': posti,
+        'partecipantiIds': <String>[],
+      });
+    }
+
+    test('l ingresso riduce i posti ed evita iscrizioni duplicate', () async {
+      await creaEventoPartecipabile();
+
+      expect(
+        await eventService.partecipaEvento('partita', 'mario'),
+        EsitoPartecipazione.aggiunto,
+      );
+      expect(
+        await eventService.partecipaEvento('partita', 'mario'),
+        EsitoPartecipazione.giaPartecipante,
+      );
+
+      final evento = await eventService.getEvento('partita').first;
+      expect(evento!.partecipantiMancanti, 1);
+      expect(evento.partecipantiIds, ['mario']);
+    });
+
+    test('l ultimo posto non puo essere superato', () async {
+      await creaEventoPartecipabile(posti: 1);
+
+      expect(
+        await eventService.partecipaEvento('partita', 'mario'),
+        EsitoPartecipazione.aggiunto,
+      );
+      expect(
+        await eventService.partecipaEvento('partita', 'luigi'),
+        EsitoPartecipazione.eventoCompleto,
+      );
+
+      final evento = await eventService.getEvento('partita').first;
+      expect(evento!.partecipantiMancanti, 0);
+      expect(evento.partecipantiIds, ['mario']);
+    });
+
+    test('l uscita libera un posto senza superare il totale', () async {
+      await creaEventoPartecipabile();
+      await eventService.partecipaEvento('partita', 'mario');
+
+      expect(
+        await eventService.lasciaEvento('partita', 'mario'),
+        EsitoPartecipazione.rimosso,
+      );
+      expect(
+        await eventService.lasciaEvento('partita', 'mario'),
+        EsitoPartecipazione.nonPartecipante,
+      );
+
+      final evento = await eventService.getEvento('partita').first;
+      expect(evento!.partecipantiMancanti, 2);
+      expect(evento.partecipantiIds, isEmpty);
+    });
+
+    test('non permette ingresso al creatore o in un evento scaduto', () async {
+      await creaEventoPartecipabile();
+      await creaEventoPartecipabile(
+        id: 'scaduto',
+        dataOra: DateTime.now().subtract(const Duration(minutes: 1)),
+      );
+
+      expect(
+        await eventService.partecipaEvento('partita', 'organizzatore'),
+        EsitoPartecipazione.creatoreEvento,
+      );
+      expect(
+        await eventService.partecipaEvento('scaduto', 'mario'),
+        EsitoPartecipazione.eventoScaduto,
+      );
+      expect(
+        await eventService.partecipaEvento('assente', 'mario'),
+        EsitoPartecipazione.eventoNonTrovato,
+      );
+    });
+
+    test(
+      'la query restituisce solo gli eventi a cui partecipa l utente',
+      () async {
+        await creaEventoPartecipabile(id: 'primo');
+        await creaEventoPartecipabile(id: 'secondo');
+        await eventService.partecipaEvento('primo', 'mario');
+        await eventService.partecipaEvento('secondo', 'luigi');
+
+        final eventi = await eventService.getEventiPartecipatiDa('mario').first;
+        expect(eventi.map((evento) => evento.id), ['primo']);
+      },
+    );
+  });
+
   group('Profili', () {
     test('un profilo assente restituisce null', () async {
       expect(await userService.getProfiloStream('mario').first, isNull);

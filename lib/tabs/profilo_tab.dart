@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/localization_extensions.dart';
+import '../models/sport_event.dart';
 import '../providers/data_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dettaglio_evento.dart';
@@ -234,7 +235,7 @@ class _ProfiloTabState extends ConsumerState<ProfiloTab> {
     bioCtrl.dispose();
   }
 
-  Widget _buildImeiEventi() {
+  Widget _buildMieiEventi() {
     final eventiAsync = ref.watch(eventiUtenteProvider(widget.user!.uid));
     final l10n = context.l10n;
 
@@ -253,80 +254,113 @@ class _ProfiloTabState extends ConsumerState<ProfiloTab> {
         );
       },
       data: (mieiEventi) {
-        if (mieiEventi.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(20),
-            child: Center(
-              child: Text(
-                l10n.noPublishedEvents,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
-          );
-        }
-
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: mieiEventi.length,
-          itemBuilder: (context, index) {
-            final evento = mieiEventi[index];
-
-            return Card(
-              color: Colors.white.withValues(alpha: 0.05),
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-                side: const BorderSide(color: AppTheme.primaryColor, width: 1),
-              ),
-              child: ListTile(
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    backgroundColor: AppTheme.secondaryColor,
-                    isScrollControlled: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(25),
-                      ),
-                    ),
-                    builder: (context) => DettaglioEventoBottomSheet(
-                      evento: evento,
-                      user: widget.user,
-                    ),
-                  );
-                },
-                leading: CircleAvatar(
-                  backgroundColor: evento.categoria.colore.withValues(
-                    alpha: 0.2,
-                  ),
-                  child: Icon(
-                    evento.categoria.icona,
-                    color: evento.categoria.colore,
-                  ),
-                ),
-                title: Text(
-                  evento.titolo,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Text(
-                  '${evento.orarioLocalizzato(context)}\n'
-                  '${l10n.missingPlayers(evento.partecipantiMancanti)}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-                trailing: const Icon(Icons.star, color: Colors.amber, size: 24),
-                isThreeLine: true,
-              ),
-            );
-          },
+        return _buildListaEventi(
+          mieiEventi,
+          messaggioVuoto: l10n.noPublishedEvents,
+          iconaFinale: Icons.star_rounded,
+          coloreIcona: Colors.amber,
         );
       },
+    );
+  }
+
+  Widget _buildEventiPartecipati() {
+    final eventiAsync = ref.watch(eventiPartecipatiProvider(widget.user!.uid));
+    final l10n = context.l10n;
+
+    return eventiAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppTheme.primaryColor),
+      ),
+      error: (error, stackTrace) => Center(
+        child: Text(
+          l10n.eventsLoadingError,
+          style: const TextStyle(color: Colors.redAccent),
+        ),
+      ),
+      data: (eventi) => _buildListaEventi(
+        eventi,
+        messaggioVuoto: l10n.noJoinedEvents,
+        iconaFinale: Icons.check_circle_rounded,
+        coloreIcona: Colors.greenAccent,
+      ),
+    );
+  }
+
+  Widget _buildListaEventi(
+    List<Evento> eventi, {
+    required String messaggioVuoto,
+    required IconData iconaFinale,
+    required Color coloreIcona,
+  }) {
+    if (eventi.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Text(
+            messaggioVuoto,
+            style: const TextStyle(
+              color: Colors.white54,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: eventi.length,
+      itemBuilder: (context, index) {
+        final evento = eventi[index];
+
+        return Card(
+          color: Colors.white.withValues(alpha: 0.05),
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+            side: const BorderSide(color: AppTheme.primaryColor, width: 1),
+          ),
+          child: ListTile(
+            onTap: () => _apriDettaglioEvento(evento),
+            leading: CircleAvatar(
+              backgroundColor: evento.categoria.colore.withValues(alpha: 0.2),
+              child: Icon(
+                evento.categoria.icona,
+                color: evento.categoria.colore,
+              ),
+            ),
+            title: Text(
+              evento.titolo,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              '${evento.orarioLocalizzato(context)}\n'
+              '${context.l10n.missingPlayers(evento.partecipantiMancanti)}',
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            trailing: Icon(iconaFinale, color: coloreIcona, size: 24),
+            isThreeLine: true,
+          ),
+        );
+      },
+    );
+  }
+
+  void _apriDettaglioEvento(Evento evento) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.secondaryColor,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (context) =>
+          DettaglioEventoBottomSheet(evento: evento, user: widget.user),
     );
   }
 
@@ -513,7 +547,27 @@ class _ProfiloTabState extends ConsumerState<ProfiloTab> {
               ),
               const SizedBox(height: 10),
 
-              _buildImeiEventi(),
+              _buildMieiEventi(),
+
+              const SizedBox(height: 40),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.myParticipations,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              _buildEventiPartecipati(),
 
               const SizedBox(height: 40),
 

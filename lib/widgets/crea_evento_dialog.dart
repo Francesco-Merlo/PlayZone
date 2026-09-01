@@ -114,6 +114,8 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
         coordinate: coordinateFinali,
         livello: _livelloSelezionato,
         partecipantiMancanti: partecipantiMancanti,
+        postiTotali: partecipantiMancanti,
+        partecipantiIds: const [],
         contatto: _contattoCtrl.text.trim(),
         creatoreId: widget.user?.uid ?? 'anonymous',
       );

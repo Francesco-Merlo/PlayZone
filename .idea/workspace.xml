@@ -9,9 +9,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+    <list default="true" id="543250d6-d94d-48df-9453-b3ffbb0fa535" name="Changes" comment="fix: rimozione eventi&#10;D'ora in poi un evento passato viene rimosso automaticamente">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/firebase.json" beforeDir="false" afterPath="$PROJECT_DIR$/firebase.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_de.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_de.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_en.arb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/app_es.arb" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/app_es.arb" afterDir="false" />
@@ -24,7 +24,9 @@
       <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_fr.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_fr.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_it.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/l10n/generated/app_localizations_it.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/models/sport_event.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/models/sport_event.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/providers/data_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/providers/data_providers.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/services/event_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/services/event_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/tabs/profilo_tab.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/crea_evento_dialog.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/widgets/dettaglio_evento.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/models_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/models_test.dart" afterDir="false" />
@@ -257,7 +259,7 @@
       <workItem from="1787679233374" duration="390000" />
       <workItem from="1788191046712" duration="3618000" />
       <workItem from="1788277240510" duration="65000" />
-      <workItem from="1788277602526" duration="1692000" />
+      <workItem from="1788277602526" duration="5032000" />
     </task>
     <task id="LOCAL-00001" summary="Risoluzione problemi con intellij">
       <option name="closed" value="true" />
@@ -379,7 +381,15 @@
       <option name="project" value="LOCAL" />
       <updated>1787676582236</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="fix: rimozione eventi&#10;D'ora in poi un evento passato viene rimosso automaticamente">
+      <option name="closed" value="true" />
+      <created>1788279479195</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1788279479195</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -450,7 +460,8 @@
     <MESSAGE value="refactor: migra la gestione dello stato a Riverpod&#10;&#10;Sostituisce Provider e ChangeNotifier con NotifierProvider e uno stato immutabile.&#10;Aggiorna HomePage, creazione evento e dettagli evento per usare ref.watch e ref.read.&#10;Centralizza la gestione di navigazione, filtri e posizione GPS." />
     <MESSAGE value="fix(l10n): integra correttamente il supporto multilingua&#10;Ripristina le dipendenze Firebase e Riverpod. Configura la generazione delle traduzioni dai file ARB. Aggiunge il selettore della lingua alla Home e traduce la navigazione." />
     <MESSAGE value="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: ottimizza la gestione dei dati con Riverpod&#10;&#10;- centralizza servizi e stream Firestore&#10;- limita le query degli eventi&#10;- migliora il caricamento del profilo&#10;- aggiunge supporto Web per la foto profilo&#10;- aggiunge test per lo stato dell'app" />
+    <MESSAGE value="fix: rimozione eventi&#10;D'ora in poi un evento passato viene rimosso automaticamente" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix: rimozione eventi&#10;D'ora in poi un evento passato viene rimosso automaticamente" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -103,7 +103,22 @@ void main() {
       expect(evento.categoria, CategoriaSport.altro);
       expect(evento.livello, LivelloEvento.amatoriale);
       expect(evento.partecipantiMancanti, 1);
+      expect(evento.postiTotali, 1);
+      expect(evento.partecipantiIds, isEmpty);
       expect(evento.coordinate.latitude, 38.67);
+    });
+
+    test('ricostruisce i posti totali per gli eventi del vecchio formato', () {
+      final evento = Evento.fromMap({
+        ...datiEvento(),
+        'partecipantiMancanti': 2,
+        'partecipantiIds': ['mario', 'luigi', 'mario', '', 12],
+      }, 'evento-1');
+
+      expect(evento.partecipantiIds, ['mario', 'luigi']);
+      expect(evento.postiTotali, 4);
+      expect(evento.partecipa('mario'), isTrue);
+      expect(evento.completo, isFalse);
     });
 
     test(
@@ -216,6 +231,8 @@ void main() {
       expect(mappa['coordinate'], isA<GeoPoint>());
       expect(mappa['dataOra'], isA<Timestamp>());
       expect(mappa['partecipantiMancanti'], isA<int>());
+      expect(mappa['postiTotali'], 3);
+      expect(mappa['partecipantiIds'], isEmpty);
       expect(mappa['timestamp'], isA<FieldValue>());
       expect(riletto.titolo, evento.titolo);
       expect(riletto.creatoreId, evento.creatoreId);

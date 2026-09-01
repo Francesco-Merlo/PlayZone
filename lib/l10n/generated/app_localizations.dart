@@ -488,6 +488,12 @@ abstract class AppLocalizations {
   /// **'Non hai ancora pubblicato nessun evento.'**
   String get noPublishedEvents;
 
+  /// No description provided for @noJoinedEvents.
+  ///
+  /// In it, this message translates to:
+  /// **'Non stai partecipando a nessun evento.'**
+  String get noJoinedEvents;
+
   /// No description provided for @userNotFound.
   ///
   /// In it, this message translates to:
@@ -523,6 +529,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I MIEI ANNUNCI'**
   String get myAnnouncements;
+
+  /// No description provided for @myParticipations.
+  ///
+  /// In it, this message translates to:
+  /// **'LE MIE PARTECIPAZIONI'**
+  String get myParticipations;
 
   /// No description provided for @logoutAction.
   ///
@@ -643,6 +655,78 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questo evento è già terminato.'**
   String get eventExpired;
+
+  /// No description provided for @signInToJoin.
+  ///
+  /// In it, this message translates to:
+  /// **'ACCEDI PER PARTECIPARE'**
+  String get signInToJoin;
+
+  /// No description provided for @joinEventButton.
+  ///
+  /// In it, this message translates to:
+  /// **'PARTECIPA'**
+  String get joinEventButton;
+
+  /// No description provided for @leaveEventButton.
+  ///
+  /// In it, this message translates to:
+  /// **'ANNULLA PARTECIPAZIONE'**
+  String get leaveEventButton;
+
+  /// No description provided for @eventFullButton.
+  ///
+  /// In it, this message translates to:
+  /// **'EVENTO AL COMPLETO'**
+  String get eventFullButton;
+
+  /// No description provided for @eventJoined.
+  ///
+  /// In it, this message translates to:
+  /// **'Partecipazione confermata!'**
+  String get eventJoined;
+
+  /// No description provided for @eventLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Partecipazione annullata.'**
+  String get eventLeft;
+
+  /// No description provided for @eventAlreadyJoined.
+  ///
+  /// In it, this message translates to:
+  /// **'Stai già partecipando a questo evento.'**
+  String get eventAlreadyJoined;
+
+  /// No description provided for @eventNotJoined.
+  ///
+  /// In it, this message translates to:
+  /// **'Non risulti tra i partecipanti.'**
+  String get eventNotJoined;
+
+  /// No description provided for @eventFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ci sono più posti disponibili.'**
+  String get eventFull;
+
+  /// No description provided for @eventUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo evento non è più disponibile.'**
+  String get eventUnavailable;
+
+  /// No description provided for @creatorCannotJoin.
+  ///
+  /// In it, this message translates to:
+  /// **'Sei già l’organizzatore di questo evento.'**
+  String get creatorCannotJoin;
+
+  /// No description provided for @participationError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è stato possibile aggiornare la partecipazione.'**
+  String get participationError;
 
   /// No description provided for @distanceMeters.
   ///
