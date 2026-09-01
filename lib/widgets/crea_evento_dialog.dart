@@ -67,6 +67,11 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       return;
     }
 
+    if (!_dataOraSelezionata!.isAfter(DateTime.now())) {
+      _mostraMessaggio(l10n.eventDateMustBeFuture, Colors.orange);
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -185,6 +190,11 @@ class _CreaEventoDialogState extends ConsumerState<CreaEventoDialog> {
       ora.hour,
       ora.minute,
     );
+
+    if (!dataOra.isAfter(DateTime.now())) {
+      _mostraMessaggio(context.l10n.eventDateMustBeFuture, Colors.orange);
+      return;
+    }
 
     setState(() {
       _dataOraSelezionata = dataOra;

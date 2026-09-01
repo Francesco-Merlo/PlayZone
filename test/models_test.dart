@@ -76,6 +76,23 @@ void main() {
   });
 
   group('Evento', () {
+    test('considera attivi solo gli eventi con una data futura', () {
+      final riferimento = DateTime.utc(2026, 9, 1, 12);
+      final futuro = Evento.fromMap({
+        ...datiEvento(),
+        'dataOra': riferimento.add(const Duration(minutes: 1)),
+      }, 'futuro');
+      final passato = Evento.fromMap({
+        ...datiEvento(),
+        'dataOra': riferimento.subtract(const Duration(minutes: 1)),
+      }, 'passato');
+      final senzaData = Evento.fromMap(datiEvento(), 'senza-data');
+
+      expect(futuro.isAttivoA(riferimento), isTrue);
+      expect(passato.isAttivoA(riferimento), isFalse);
+      expect(senzaData.isAttivoA(riferimento), isFalse);
+    });
+
     test('legge un documento senza campi facoltativi', () {
       final evento = Evento.fromMap(datiEvento(), 'evento-1');
 

@@ -105,6 +105,11 @@ class Evento {
     };
   }
 
+  // Senza una data strutturata l'evento non puo' essere mostrato come attivo.
+  bool isAttivoA(DateTime riferimento) {
+    return dataOra?.isAfter(riferimento) ?? false;
+  }
+
   // In scrittura mantengo i tipi e i codici gia' usati dai documenti esistenti.
   Map<String, dynamic> toMap() {
     return {

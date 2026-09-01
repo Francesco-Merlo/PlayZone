@@ -290,6 +290,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventCreationError => 'The event could not be published.';
 
   @override
+  String get eventDateMustBeFuture => 'Choose a future date and time.';
+
+  @override
+  String get eventExpired => 'This event has already ended.';
+
+  @override
   String distanceMeters(int distance) {
     return ' ($distance m away)';
   }

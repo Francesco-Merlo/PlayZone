@@ -51,7 +51,7 @@ void main() {
     );
 
     test(
-      'la home rispetta il limite richiesto e l ordine di pubblicazione',
+      'la home rispetta il limite e mostra prima gli eventi piu vicini',
       () async {
         await aggiungiEvento('vecchio', 'mario', 1);
         await aggiungiEvento('recente', 'luigi', 3);
@@ -63,6 +63,40 @@ void main() {
         expect(eventi.map((evento) => evento.id), ['recente', 'intermedio']);
       },
     );
+
+    test('la home non restituisce eventi gia terminati', () async {
+      await aggiungiEvento('terminato', 'mario', 1);
+      await aggiungiEvento('futuro', 'luigi', 2);
+      await firestore.collection('eventi').doc('terminato').update({
+        'dataOra': Timestamp.fromDate(DateTime.utc(2026, 7, 1)),
+      });
+
+      final eventi = await eventService.getEventiInTempoReale().first;
+      expect(eventi.map((evento) => evento.id), ['futuro']);
+    });
+
+    test('rimuove un evento quando scade mentre lo stream e aperto', () async {
+      final adesso = DateTime.now();
+      await firestore.collection('eventi').doc('breve').set({
+        'creatoreId': 'mario',
+        'coordinate': const GeoPoint(38.67, 16.01),
+        'timestamp': Timestamp.fromDate(adesso),
+        'dataOra': Timestamp.fromDate(
+          adesso.add(const Duration(milliseconds: 800)),
+        ),
+      });
+
+      final stream = StreamIterator(eventService.getEventiInTempoReale());
+      addTearDown(stream.cancel);
+
+      expect(await stream.moveNext(), isTrue);
+      expect(stream.current.map((evento) => evento.id), ['breve']);
+      expect(
+        await stream.moveNext().timeout(const Duration(seconds: 3)),
+        isTrue,
+      );
+      expect(stream.current, isEmpty);
+    });
 
     test('il profilo include gli annunci senza dataOra o timestamp', () async {
       await aggiungiEvento('vecchio-formato', 'mario', 1);

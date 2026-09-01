@@ -87,6 +87,8 @@
   "addressNotFound": "No se encontró la dirección; se usó una posición aproximada.",
   "eventPublished": "¡Evento publicado!",
   "eventCreationError": "No se pudo publicar el evento.",
+  "eventDateMustBeFuture": "Elige una fecha y una hora futuras.",
+  "eventExpired": "Este evento ya ha terminado.",
   "distanceMeters": " (a {distance} m de ti)",
   "distanceKilometers": " (a {distance} km de ti)",
   "descriptionLabel": "Descripción:",

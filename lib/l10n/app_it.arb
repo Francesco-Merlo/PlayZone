@@ -97,6 +97,8 @@
   "addressNotFound": "Indirizzo non trovato, usata una posizione approssimativa.",
   "eventPublished": "Annuncio pubblicato!",
   "eventCreationError": "Non è stato possibile pubblicare l’annuncio.",
+  "eventDateMustBeFuture": "Scegli una data e un orario futuri.",
+  "eventExpired": "Questo evento è già terminato.",
   "distanceMeters": " ({distance} m da te)",
   "@distanceMeters": {
     "placeholders": {

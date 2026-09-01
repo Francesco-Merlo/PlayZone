@@ -217,6 +217,16 @@ class DettaglioEventoBottomSheet extends ConsumerWidget {
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
       onPressed: () {
+        if (!evento.isAttivoA(DateTime.now())) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.eventExpired),
+              backgroundColor: Colors.orange,
+            ),
+          );
+          return;
+        }
+
         showDialog(
           context: context,
           builder: (dialogContext) {

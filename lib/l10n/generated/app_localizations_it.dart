@@ -296,6 +296,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato possibile pubblicare l’annuncio.';
 
   @override
+  String get eventDateMustBeFuture => 'Scegli una data e un orario futuri.';
+
+  @override
+  String get eventExpired => 'Questo evento è già terminato.';
+
+  @override
   String distanceMeters(int distance) {
     return ' ($distance m da te)';
   }

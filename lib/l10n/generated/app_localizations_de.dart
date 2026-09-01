@@ -294,6 +294,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Event konnte nicht veröffentlicht werden.';
 
   @override
+  String get eventDateMustBeFuture =>
+      'Wähle ein zukünftiges Datum und eine zukünftige Uhrzeit.';
+
+  @override
+  String get eventExpired => 'Dieses Event ist bereits beendet.';
+
+  @override
   String distanceMeters(int distance) {
     return ' ($distance m entfernt)';
   }

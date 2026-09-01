@@ -632,6 +632,18 @@ abstract class AppLocalizations {
   /// **'Non è stato possibile pubblicare l’annuncio.'**
   String get eventCreationError;
 
+  /// No description provided for @eventDateMustBeFuture.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una data e un orario futuri.'**
+  String get eventDateMustBeFuture;
+
+  /// No description provided for @eventExpired.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo evento è già terminato.'**
+  String get eventExpired;
+
   /// No description provided for @distanceMeters.
   ///
   /// In it, this message translates to:
