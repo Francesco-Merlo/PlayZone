@@ -1,2 +1,49 @@
-# PlayZone
-PlayZone è un’applicazione mobile che consente agli utenti di pubblicare e trovare eventi sportivi nelle proprie vicinanze, grazie alla geolocalizzazione. L’obiettivo del progetto è facilitare l’incontro tra persone che vogliono praticare sport di gruppo (come calcetto, tennis, padel, ecc.) e hanno bisogno di completare o creare una squadra.
+# 📍 PlayZone (App Eventi Georeferenziati)
+
+Applicazione mobile cross-platform sviluppata in **Flutter & Dart**, progettata per la creazione, la scoperta e la visualizzazione in tempo reale di eventi locali filtrati per prossimità geografica.
+
+---
+
+## ✨ Funzionalità Principali
+
+* **Autenticazione Sicura:** Registrazione e login utenti tramite **Firebase Authentication**, con generazione automatica del documento profilo su Cloud Firestore al primo accesso (`UserService`).
+* **Database Real-Time:** Aggiornamento istantaneo della lista eventi senza ricaricamento manuale tramite **Cloud Firestore** e widget **`StreamBuilder`**.
+* **Geolocalizzazione e Filtro di Prossimità:** 
+  * Conversione automatica degli indirizzi testuali in coordinate (latitudine/longitudine) tramite **Geocoding**.
+  * Calcolo dinamico della distanza utente-evento (`Geolocator.distanceBetween`) con visualizzazione mirata degli annunci entro un **raggio di 30 km**.
+* **Esplorazione & Interazione:**
+  * Navigazione a schede (**Mappa, Eventi, Profilo**) tramite `BottomNavigationBar`.
+  * Filtri per categoria direttamente nell'`AppBar`.
+  * Creazione di nuovi eventi tramite `AlertDialog` dedicato e visualizzazione dei dettagli del singolo annuncio tramite `BottomSheet`.
+
+---
+
+## 🏗️ Architettura del Progetto
+
+Il codice segue una separazione chiara tra schermate principali e logica/componenti riutilizzabili:
+
+* `lib/screens/`
+  * `authPage.dart` — Interfaccia di login e registrazione, collegamento ai metodi `signIn`/`createUser` e creazione automatica del profilo utente su Firestore.
+  * `HomePage.dart` — Impalcatura principale dell'app (`AppBar` con filtri, `BottomNavigationBar`, `FloatingActionButton`) e motore reattivo `StreamBuilder` con filtro spaziale (30 km).
+* `lib/widgets/`
+  * Componenti dedicati alla creazione eventi (`AlertDialog` con `TextField` e `DropdownButtonFormField`), visualizzazione reattiva e `BottomSheet` di dettaglio con calcolo della distanza.
+* `lib/firebase_options.dart`
+  * Configurazione generata tramite `firebase_core` (`DefaultFirebaseOptions`) per il collegamento al backend cloud Firebase.
+
+---
+
+## 🛠️ Stack Tecnologico
+
+* **Frontend:** Flutter, Dart (Null Safety)
+* **Backend & Database:** Firebase Core, Firebase Authentication, Cloud Firestore (NoSQL Real-time)
+* **Servizi di Localizzazione:** `geolocator`, `geocoding`
+* **UI & Reattività:** Material Design, `StreamBuilder`
+
+---
+
+## 🚀 Avvio Locale
+
+1. **Clona la repository:**
+   ```bash
+   git clone [https://github.com/TUO_USERNAME/TUO_REPO.git](https://github.com/TUO_USERNAME/TUO_REPO.git)
+   cd TUO_REPO
