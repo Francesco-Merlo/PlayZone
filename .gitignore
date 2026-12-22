@@ -7,8 +7,6 @@
 .buildlog/
 .history
 
-
-
 # Flutter repo-specific
 /bin/cache/
 /bin/internal/bootstrap.bat
@@ -109,6 +107,14 @@ coverage/
 
 # Symbols
 app.*.symbols
+
+# Environment variables & secrets
+.env
+*.env
+
+# Firebase Admin SDK (chiavi private server-side)
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
 
 # Exceptions to above rules.
 !**/ios/**/default.mode1v3
