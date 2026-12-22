@@ -58,6 +58,10 @@ Il codice segue una separazione chiara tra schermate principali e logica/compone
    ```bash
    git clone [https://github.com/TUO_USERNAME/TUO_REPO.git](https://github.com/TUO_USERNAME/TUO_REPO.git)
    cd TUO_REPO
-
-   git clone [https://github.com/TUO_USERNAME/TUO_REPO.git](https://github.com/TUO_USERNAME/TUO_REPO.git)
-   cd TUO_REPO
+Installa le dipendenze:
+flutter pub get
+Configura Firebase:
+Assicurati di collegare il progetto alla tua istanza Firebase (abilitando Email/Password Auth e Cloud Firestore):
+flutterfire configure
+Avvia l'app:
+flutter run
